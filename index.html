@@ -148,6 +148,27 @@
   #lightbox .in{max-width:100%;max-height:100%;text-align:center;color:#fff}
   #lightbox img{max-width:100%;max-height:78vh;border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
   #lbNote{margin:.8rem 0;white-space:pre-line}
+  #toast{
+    position:fixed;right:1rem;bottom:1rem;z-index:3000;max-width:min(420px,calc(100vw - 2rem));
+    display:none;padding:.75rem 1rem;border-radius:10px;color:#fff;
+    background:#2f2421;box-shadow:0 10px 28px rgba(0,0,0,.22);font-weight:700
+  }
+  #toast.success{background:#16805a}#toast.error{background:#bc4b32}#toast.on{display:block}
+  #saveLoader{
+    position:fixed;inset:0;z-index:4000;display:none;align-items:center;justify-content:center;
+    background:rgba(25,18,16,.58);backdrop-filter:blur(3px);color:#fff
+  }
+  #saveLoader.on{display:flex}
+  .save-loader-box{
+    min-width:220px;padding:1.25rem 1.5rem;border-radius:14px;text-align:center;
+    background:rgba(77,17,27,.96);box-shadow:0 18px 45px rgba(0,0,0,.28)
+  }
+  .save-spinner{
+    width:42px;height:42px;margin:0 auto .75rem;border-radius:50%;
+    border:4px solid rgba(255,255,255,.28);border-top-color:#ffd88a;
+    animation:saveSpin .75s linear infinite
+  }
+  @keyframes saveSpin{to{transform:rotate(360deg)}}
   @media(max-width:768px){
     body{font-size:1rem}
     .hero{padding:1rem 0}
@@ -190,7 +211,7 @@
     .no-print{display:none!important}body{background:#fff}.sec{break-inside:avoid;box-shadow:none}
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     input,select{border:none!important;background:transparent!important;padding:0!important;appearance:none}
-    #expTable th:nth-child(7),#expTable td:nth-child(7){display:none!important}
+    #expTable th:nth-child(9),#expTable td:nth-child(9){display:none!important}
     #printReceipts{display:block!important}
     .receipt-print-page{
       box-sizing:border-box;height:273mm;display:flex;flex-direction:column;align-items:stretch;
@@ -262,14 +283,32 @@
 
   <!-- 2 -->
   <section class="sec s2">
-    <div class="sec-head"><h2><i class="fa-solid fa-book-open"></i><span data-i18n="s2"></span></h2>
-      <button class="btn btn-light btn-sm no-print" id="addBill"><i class="fa-solid fa-plus action-icon"></i><span data-i18n="addBill"></span></button></div>
+    <div class="sec-head"><h2><i class="fa-solid fa-book-open"></i><span data-i18n="s2"></span></h2></div>
     <div class="sec-body">
       <div class="row"><div class="col-md-5">
         <label class="form-label fw-semibold" data-i18n="donLbl"></label>
-        <input id="donation" type="number" min="0" class="form-control form-control-lg big" data-ph="eg" data-ph-s="25000">
+        <input id="donation" type="number" min="0" class="form-control form-control-lg big" readonly>
       </div></div>
-      <h3 data-i18n="billH"></h3>
+      <p class="text-muted small mt-3 mb-2" data-i18n="donationCountsHint"></p>
+      <div class="row g-2">
+        <div class="col-6 col-md-4 col-lg-3"><label class="form-label fw-semibold">₹500</label><input type="number" min="0" step="1" class="form-control don-count" data-denom="500" data-ph="countPh"></div>
+        <div class="col-6 col-md-4 col-lg-3"><label class="form-label fw-semibold">₹200</label><input type="number" min="0" step="1" class="form-control don-count" data-denom="200" data-ph="countPh"></div>
+        <div class="col-6 col-md-4 col-lg-3"><label class="form-label fw-semibold">₹100</label><input type="number" min="0" step="1" class="form-control don-count" data-denom="100" data-ph="countPh"></div>
+        <div class="col-6 col-md-4 col-lg-3"><label class="form-label fw-semibold">₹50</label><input type="number" min="0" step="1" class="form-control don-count" data-denom="50" data-ph="countPh"></div>
+        <div class="col-6 col-md-4 col-lg-3"><label class="form-label fw-semibold">₹20</label><input type="number" min="0" step="1" class="form-control don-count" data-denom="20" data-ph="countPh"></div>
+        <div class="col-6 col-md-4 col-lg-3"><label class="form-label fw-semibold">₹10</label><input type="number" min="0" step="1" class="form-control don-count" data-denom="10" data-ph="countPh"></div>
+        <div class="col-6 col-md-4 col-lg-3"><label class="form-label fw-semibold">₹5</label><input type="number" min="0" step="1" class="form-control don-count" data-denom="5" data-ph="countPh"></div>
+        <div class="col-6 col-md-4 col-lg-3"><label class="form-label fw-semibold">₹2</label><input type="number" min="0" step="1" class="form-control don-count" data-denom="2" data-ph="countPh"></div>
+        <div class="col-6 col-md-4 col-lg-3"><label class="form-label fw-semibold">₹1</label><input type="number" min="0" step="1" class="form-control don-count" data-denom="1" data-ph="countPh"></div>
+      </div>
+      <div class="row mt-2"><div class="col-md-5">
+        <label class="form-label fw-semibold" data-i18n="donationOtherLbl"></label>
+        <input id="donationOther" type="number" min="0" class="form-control" data-ph="eg" data-ph-s="0">
+      </div></div>
+      <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mt-3">
+        <h3 class="mb-0" data-i18n="billH"></h3>
+        <button class="btn btn-main btn-sm no-print" id="addBill"><i class="fa-solid fa-plus action-icon"></i><span data-i18n="addBill"></span></button>
+      </div>
       <p class="text-muted small mb-2" data-i18n="billHint"></p>
       <div class="table-responsive"><table class="table table-bordered rt" id="billTable">
         <thead><tr>
@@ -299,13 +338,15 @@
           <th style="min-width:130px" data-i18n="thAmt"></th>
           <th style="min-width:130px" data-i18n="thPaid"></th>
           <th style="min-width:120px" data-i18n="pendingTotal"></th>
+          <th style="min-width:150px" data-i18n="thPaymentDate"></th>
+          <th style="min-width:120px" data-i18n="thPaymentTime"></th>
           <th style="min-width:200px" data-i18n="thNote"></th>
           <th style="min-width:150px" data-i18n="thPhoto"></th>
           <th class="no-print" style="width:60px"></th>
         </tr></thead>
         <tbody></tbody>
         <tfoot><tr class="fw-bold"><td colspan="2" class="text-end" data-i18n="cExp"></td>
-          <td colspan="6" class="big">₹ <span id="expSum">0</span></td></tr></tfoot>
+          <td colspan="8" class="big">₹ <span id="expSum">0</span></td></tr></tfoot>
       </table></div>
       <datalist id="expNames"></datalist>
 
@@ -334,11 +375,14 @@
           <th style="min-width:170px" data-i18n="thWhat"></th>
           <th style="width:130px" data-i18n="thType"></th>
           <th style="min-width:150px" data-i18n="thQty"></th>
+          <th style="min-width:150px" data-i18n="thDonationDate"></th>
+          <th style="min-width:120px" data-i18n="thDonationTime"></th>
+          <th style="min-width:220px" data-i18n="thPaymentProof"></th>
           <th class="no-print" style="width:60px"></th>
         </tr></thead>
         <tbody></tbody>
         <tfoot><tr class="fw-bold"><td colspan="4" class="text-end" data-i18n="kindSum"></td>
-          <td class="big">₹ <span id="kindSum">0</span></td><td class="no-print"></td></tr></tfoot>
+          <td class="big">₹ <span id="kindSum">0</span></td><td></td><td></td><td></td><td class="no-print"></td></tr></tfoot>
       </table></div>
     </div>
   </section>
@@ -358,9 +402,60 @@
 
 <div id="lightbox" class="no-print"><div class="in"><img id="lbImg" alt=""><p id="lbNote"></p><button class="btn btn-light" id="lbClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div></div>
 <section id="printReceipts" aria-hidden="true"></section>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="saveLoader" role="status" aria-live="polite" aria-label="Saving">
+  <div class="save-loader-box"><div class="save-spinner"></div><div data-i18n="savingData"></div></div>
+</div>
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, doc, getDocs, getDoc, setDoc, deleteDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+function showToast(message, type){
+  var toast = document.getElementById('toast');
+  if (!toast) return;
+  toast.textContent = message;
+  toast.className = 'on ' + (type || '');
+  clearTimeout(window.rangMandirToastTimer);
+  window.rangMandirToastTimer = setTimeout(function(){ toast.className = ''; }, 3500);
+}
+
+function setSaveLoader(on){
+  var loader = document.getElementById('saveLoader');
+  if (!loader) return;
+  loader.classList.toggle('on', !!on);
+  document.body.style.overflow = on ? 'hidden' : '';
+  if (on) {
+    var text = loader.querySelector('[data-i18n]');
+    if (text) text.textContent = typeof t === 'function' ? t('savingData') : 'Saving...';
+  }
+}
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB3-u5gnqw8WJgxBrQZwblKC3XsWatOaCw",
+  authDomain: "rangavdhootdata.firebaseapp.com",
+  projectId: "rangavdhootdata",
+  storageBucket: "rangavdhootdata.firebasestorage.app",
+  messagingSenderId: "910889686782",
+  appId: "1:910889686782:web:42d326b92e32726755f7af",
+  measurementId: "G-FXDYC0TMDE"
+};
+
+let firebaseApp = null;
+let firebaseAuth = null;
+let firestoreDb = null;
+let firebaseUser = null;
+
+try {
+  firebaseApp = initializeApp(firebaseConfig);
+  firebaseAuth = getAuth(firebaseApp);
+  firestoreDb = getFirestore(firebaseApp);
+} catch (error) {
+  console.error("Firebase initialization failed:", error);
+  showToast("Firebase initialization failed. Check the Firebase configuration.", "error");
+}
 $(function () {
   var LKEY = 'rangMandirLang';
 
@@ -368,17 +463,17 @@ $(function () {
     hi:{appTitle:'रंग मंदिर – हिसाब',appSub:'दान, बिल बुक, खर्चा और भंडारा सामान का साफ रिकॉर्ड',
       s1:'1. फंक्शन की जानकारी',fnName:'कौन सा फंक्शन है?',fnNamePh:'जैसे: रंग जयंती महाप्रसाद',fnDate:'तारीख',fnDay:'दिन',auto:'अपने आप',
       cDon:'बिल बुक का कुल दान',cExp:'कुल खर्चा',cBh:'भंडारा के पैसे',cBal:'बिल बुक में बचा बैलेंस',
-      s2:'2. दान (बिल बुक से)',addBill:'बिल बुक जोड़ें',donLbl:'कुल दान कितना हुआ? (₹)',eg:'जैसे: ',billH:'बिल बुक का रिकॉर्ड',
+      s2:'2. दान (बिल बुक से)',addBill:'बिल बुक जोड़ें',donLbl:'कुल दान (अपने आप जुड़ेगा) (₹)',donationCountsHint:'हर कीमत के कितने नोट / सिक्के मिले, उनकी संख्या भरें। कुल राशि अपने आप जुड़ जाएगी।',donationOtherLbl:'अन्य / डिजिटल / पुरानी राशि (₹)',countPh:'संख्या',eg:'जैसे: ',billH:'बिल बुक का रिकॉर्ड',
       billHint:'हर बिल बुक में बिल नंबर कहाँ से शुरू हुआ और कहाँ तक चला, वह लिखें। नई बुक लेनी पड़े तो उसी नंबर की अलग लाइन जोड़ें।',
-      thSn:'क्र.',thBook:'बिल बुक नंबर',thFrom:'बिल नंबर से (शुरू)',thTo:'बिल नंबर तक (खत्म)',thCnt:'कुल बिल',billSum:'कुल बिल कटे',
-      s3:'3. खर्चा',addExp:'खर्चा जोड़ें',thExp:'किस चीज़ का खर्चा',thAmt:'कुल राशि (₹)',thPaid:'दिया (₹)',paidHint:'पूरा दिया हो तो खाली छोड़ें',paidTotal:'कुल दिया',pendingTotal:'बाकी (₹)',sumDue:'कुल ₹{due} अभी देना बाकी है.',phExp:'जैसे: सब्जी',
+      thSn:'क्र.',thBook:'बिल बुक नंबर',thFrom:'बिल नंबर से (शुरू)',thTo:'बिल नंबर तक (खत्म)',thDonorName:'दान किसने जमा कराया',thDonationDate:'दान की तारीख',thDonationTime:'दान का समय',thCnt:'कुल बिल',billSum:'कुल बिल कटे',
+      s3:'3. खर्चा',addExp:'खर्चा जोड़ें',thExp:'किस चीज़ का खर्चा / किसको दिया',thAmt:'कुल राशि (₹)',thPaid:'दिया (₹)',thPaymentDate:'पेमेंट की तारीख',thPaymentTime:'पेमेंट का समय',paidHint:'पूरा दिया हो तो खाली छोड़ें',paidTotal:'कुल दिया',pendingTotal:'बाकी (₹)',sumDue:'कुल ₹{due} अभी देना बाकी है.',phExp:'जैसे: सब्जी',
       howH:'खर्चा कैसे पूरा हुआ',fromBh:'भंडारा के पैसों से दिया',fromBill:'बाकी खर्चा, बिल बुक के दान से लिया',extraL:'भंडारा के पैसे जो खर्चे से बच गए',
       s4:'4. भंडारा / सामान दान (अलग हिसाब)',addKind:'सामान दान जोड़ें',
       kindHint:'चावल, दाल, तेल, खांड जैसा सामान या उसके पैसे जो लोग देते हैं, उनका रिकॉर्ड यहाँ लिखें। "पैसे" वाली रकम भंडारा के पैसे बनकर खर्चे में लगेगी। "सामान" वाली एंट्री सिर्फ रिकॉर्ड के लिए है।',
-      thDonor:'दानदाता का नाम',thWhat:'क्या दिया / किस चीज़ के पैसे',thType:'प्रकार',typeItem:'सामान',typeMoney:'पैसे',thQty:'मात्रा / राशि',kindSum:'भंडारा के कुल पैसे',
+      thDonor:'दानदाता का नाम',thWhat:'क्या दिया / किस चीज़ के पैसे',thType:'प्रकार',typeItem:'सामान',typeMoney:'पैसे',thQty:'मात्रा / राशि',thPaymentMethod:'भुगतान तरीका',thPaymentProof:'भुगतान / स्क्रीनशॉट',cash:'कैश',online:'ऑनलाइन',thOnlineProof:'ऑनलाइन स्क्रीनशॉट',addProof:'स्क्रीनशॉट जोड़ें',kindSum:'भंडारा के कुल पैसे',
       phWhat:'जैसे: चावल / दाल',phQtyItem:'जैसे: 25 किलो',phQtyMoney:'राशि ₹',
       sumH:'सारांश',save:'सेव करें',print:'प्रिंट / PDF',reset:'नया हिसाब शुरू करें',
-      saved:'हिसाब सेव हो गया ✔',saveFail:'इस ब्राउज़र में सेव नहीं हो सका. कृपया प्रिंट / PDF निकाल लें.',confirmReset:'पूरा हिसाब मिट जाएगा. नया शुरू करें?',
+      saved:'हिसाब सेव हो गया ✔',saveFail:'इस ब्राउज़र में सेव नहीं हो सका. कृपया प्रिंट / PDF निकाल लें.',savingData:'हिसाब Firebase में सेव हो रहा है...',confirmReset:'पूरा हिसाब मिट जाएगा. नया शुरू करें?',
       fnDefault:'फंक्शन',ledgerLbl:'पुराना हिसाब देखें / चुनें',newLedger:'नया हिसाब',delLedger:'यह हिसाब हटाएं',newOpt:'(नया हिसाब)',confirmDel:'यह हिसाब हमेशा के लिए हट जाएगा. हटाएं?',thNote:'विवरण (दुकान / बिल नोट)',thPhoto:'बिल फोटो',addPhoto:'फोटो जोड़ें',phNote:'जैसे: शर्मा किराना, बिल नं. 123',noName:'बिना नाम',
       sum1:'{name}{dt} में बिल बुक से कुल ₹{don} दान आया. कुल खर्चा ₹{exp} हुआ.',
       sum2:'भंडारा के पैसे ₹{kc} आए, जिनमें से ₹{fb} खर्चे में लगे. बाकी ₹{bill} खर्चा बिल बुक के दान से लिया.',
@@ -389,17 +484,17 @@ $(function () {
     gu:{appTitle:'રંગ મંદિર – મહાપ્રસાદ હિસાબ',appSub:'દાન, બિલ બુક, ખર્ચ અને ભંડારા સામાનનો સ્પષ્ટ રેકોર્ડ',
       s1:'1. કાર્યક્રમની માહિતી',fnName:'કયો કાર્યક્રમ છે?',fnNamePh:'જેમ કે: રંગ જયંતી મહાપ્રસાદ',fnDate:'ક્યારે થયો? (તારીખ)',fnDay:'વાર',auto:'આપોઆપ',
       cDon:'બિલ બુકનું કુલ દાન',cExp:'કુલ ખર્ચ',cBh:'ભંડારાના પૈસા',cBal:'બિલ બુકમાં બચેલું બેલેન્સ',
-      s2:'2. દાન (બિલ બુકમાંથી)',addBill:'બિલ બુક ઉમેરો',donLbl:'કુલ દાન કેટલું થયું? (₹)',eg:'જેમ કે: ',billH:'બિલ બુકનો રેકોર્ડ',
+      s2:'2. દાન (બિલ બુકમાંથી)',addBill:'બિલ બુક ઉમેરો',donLbl:'કુલ દાન (આપમેળે ગણાશે) (₹)',donationCountsHint:'દરેક કિંમતની કેટલી નોટ / સિક્કા મળ્યા તેની સંખ્યા ભરો. કુલ રકમ આપમેળે ગણાશે.',donationOtherLbl:'અન્ય / ઑનલાઇન / જૂની રકમ (₹)',countPh:'સંખ્યા',eg:'જેમ કે: ',billH:'બિલ બુકનો રેકોર્ડ',
       billHint:'દરેક બિલ બુકમાં બિલ નંબર ક્યાંથી શરૂ થયો અને ક્યાં સુધી ચાલ્યો તે લખો. નવી બુક લેવી પડે તો તે જ નંબરની અલગ લાઇન ઉમેરો.',
-      thSn:'ક્ર.',thBook:'બિલ બુક નંબર',thFrom:'બિલ નંબરથી (શરૂ)',thTo:'બિલ નંબર સુધી (પૂરું)',thCnt:'કુલ બિલ',billSum:'કુલ બિલ કપાયા',
-      s3:'3. ખર્ચ',addExp:'ખર્ચ ઉમેરો',thExp:'શેનો ખર્ચ',thAmt:'કુલ રકમ (₹)',thPaid:'આપ્યા (₹)',paidHint:'પૂરા આપ્યા હોય તો ખાલી રાખો',paidTotal:'કુલ આપ્યા',pendingTotal:'બાકી (₹)',sumDue:'કુલ ₹{due} હજુ આપવાના બાકી છે.',phExp:'જેમ કે: શાકભાજી',
+      thSn:'ક્ર.',thBook:'બિલ બુક નંબર',thFrom:'બિલ નંબરથી (શરૂ)',thTo:'બિલ નંબર સુધી (પૂરું)',thDonorName:'કોણે દાન જમા કરાવ્યું',thDonationDate:'દાનની તારીખ',thDonationTime:'દાનનો સમય',thCnt:'કુલ બિલ',billSum:'કુલ બિલ કપાયા',
+      s3:'3. ખર્ચ',addExp:'ખર્ચ ઉમેરો',thExp:'શેનો ખર્ચ / કોને આપ્યું',thAmt:'કુલ રકમ (₹)',thPaid:'આપ્યા (₹)',thPaymentDate:'પેમેન્ટની તારીખ',thPaymentTime:'પેમેન્ટનો સમય',paidHint:'પૂરા આપ્યા હોય તો ખાલી રાખો',paidTotal:'કુલ આપ્યા',pendingTotal:'બાકી (₹)',sumDue:'કુલ ₹{due} હજુ આપવાના બાકી છે.',phExp:'જેમ કે: શાકભાજી',
       howH:'ખર્ચ કેવી રીતે પૂરો થયો',fromBh:'ભંડારાના પૈસામાંથી આપ્યું',fromBill:'બાકીનો ખર્ચ, બિલ બુકના દાનમાંથી લીધો',extraL:'ભંડારાના પૈસા જે ખર્ચમાંથી બચ્યા',
       s4:'4. ભંડારા / સામાન दान (અલગ હિસાબ)',addKind:'સામાન દાન ઉમેરો',
       kindHint:'ચોખા, દાળ, તેલ, ખાંડ જેવો સામાન અથવા તેના પૈસા જે લોકો આપે છે, તેનો રેકોર્ડ અહીં લખો. "પૈસા" વાળી રકમ ભંડારાના પૈસા બનીને ખર્ચમાં વપરાશે. "સામાન" વાળી એન્ટ્રી ફક્ત રેકોર્ડ માટે છે.',
-      thDonor:'દાતાનું નામ',thWhat:'શું આપ્યું / શેના પૈસા',thType:'પ્રકાર',typeItem:'સામાન',typeMoney:'પૈસા',thQty:'જથ્થો / રકમ',kindSum:'ભંડારાના કુલ પૈસા',
+      thDonor:'દાતાનું નામ',thWhat:'શું આપ્યું / શેના પૈસા',thType:'પ્રકાર',typeItem:'સામાન',typeMoney:'પૈસા',thQty:'જથ્થો / રકમ',thPaymentMethod:'ચુકવણીનો પ્રકાર',thPaymentProof:'ચુકવણી / સ્ક્રીનશૉટ',cash:'કૅશ',online:'ઑનલાઇન',thOnlineProof:'ઑનલાઇન સ્ક્રીનશૉટ',addProof:'સ્ક્રીનશૉટ ઉમેરો',kindSum:'ભંડારાના કુલ પૈસા',
       phWhat:'જેમ કે: ચોખા / દાળ',phQtyItem:'જેમ કે: 25 કિલો',phQtyMoney:'રકમ ₹',
       sumH:'સારાંશ',save:'સેવ કરો',print:'પ્રિન્ટ / PDF',reset:'નવો હિસાબ શરૂ કરો',
-      saved:'હિસાબ સેવ થઈ ગયો ✔',saveFail:'આ બ્રાઉઝરમાં સેવ થઈ શક્યો નથી. કૃપા કરીને પ્રિન્ટ / PDF કાઢી લો.',confirmReset:'આખો હિસાબ ભૂંસાઈ જશે. નવો શરૂ કરવો છે?',
+      saved:'હિસાબ સેવ થઈ ગયો ✔',saveFail:'આ બ્રાઉઝરમાં સેવ થઈ શક્યો નથી. કૃપા કરીને પ્રિન્ટ / PDF કાઢી લો.',savingData:'હિસાબ Firebase માં સેવ થઈ રહ્યો છે...',confirmReset:'આખો હિસાબ ભૂંસાઈ જશે. નવો શરૂ કરવો છે?',
       fnDefault:'કાર્યક્રમ',ledgerLbl:'જૂનો હિસાબ જુઓ / પસંદ કરો',newLedger:'નવો હિસાબ',delLedger:'આ હિસાબ કાઢી નાખો',newOpt:'(નવો હિસાબ)',confirmDel:'આ હિસાબ કાયમ માટે કાઢી નંખાશે. કાઢી નાખવો છે?',thNote:'વિવરણ (દુકાન / બિલ નોંધ)',thPhoto:'બિલ ફોટો',addPhoto:'ફોટો ઉમેરો',phNote:'જેમ કે: શર્મા કરિયાણા, બિલ નં. 123',noName:'નામ વગર',
       sum1:'{name}{dt} માં બિલ બુકમાંથી કુલ ₹{don} દાન આવ્યું. કુલ ખર્ચ ₹{exp} થયો.',
       sum2:'ભંડારાના પૈસા ₹{kc} આવ્યા, જેમાંથી ₹{fb} ખર્ચમાં વપરાયા. બાકીનો ₹{bill} ખર્ચ બિલ બુકના દાનમાંથી લીધો.',
@@ -410,17 +505,17 @@ $(function () {
     en:{appTitle:'Rang Mandir – Mahaprasad Ledger',appSub:'Clear record of donations, bill books, expenses and bhandara items',
       s1:'1. Function details',fnName:'Which function is it?',fnNamePh:'e.g. Rang Jayanti Mahaprasad',fnDate:'When? (date)',fnDay:'Day',auto:'Auto',
       cDon:'Total bill book donation',cExp:'Total expense',cBh:'Bhandara money',cBal:'Balance left in bill book',
-      s2:'2. Donations (from bill book)',addBill:'Add bill book',donLbl:'Total donation received (₹)',eg:'e.g. ',billH:'Bill book record',
+      s2:'2. Donations (from bill book)',addBill:'Add bill book',donLbl:'Total donation (calculated automatically) (₹)',donationCountsHint:'Enter how many notes / coins you received for each denomination. The total is calculated automatically.',donationOtherLbl:'Other / digital / previous amount (₹)',countPh:'Count',eg:'e.g. ',billH:'Bill book record',
       billHint:'For each bill book, write where the bill numbers started and where they ended. If a new book with the same number is taken, add a separate line.',
-      thSn:'No.',thBook:'Bill book no.',thFrom:'Bill no. from (start)',thTo:'Bill no. to (end)',thCnt:'Bills',billSum:'Total bills issued',
-      s3:'3. Expenses',addExp:'Add expense',thExp:'Expense for',thAmt:'Total amount (₹)',thPaid:'Paid (₹)',paidHint:'Leave blank if fully paid',paidTotal:'Total paid',pendingTotal:'Due (₹)',sumDue:'₹{due} is still due in total.',phExp:'e.g. Vegetables',
+      thSn:'No.',thBook:'Bill book no.',thFrom:'Bill no. from (start)',thTo:'Bill no. to (end)',thDonorName:'Donor / deposited by',thDonationDate:'Donation date',thDonationTime:'Donation time',thCnt:'Bills',billSum:'Total bills issued',
+      s3:'3. Expenses',addExp:'Add expense',thExp:'Expense for / paid to',thAmt:'Total amount (₹)',thPaid:'Paid (₹)',thPaymentDate:'Payment date',thPaymentTime:'Payment time',paidHint:'Leave blank if fully paid',paidTotal:'Total paid',pendingTotal:'Due (₹)',sumDue:'₹{due} is still due in total.',phExp:'e.g. Vegetables',
       howH:'How the expense was covered',fromBh:'Paid from bhandara money',fromBill:'Remaining expense, taken from bill book',extraL:'Bhandara money left after expenses',
       s4:'4. Bhandara / item donations (separate)',addKind:'Add item donation',
       kindHint:'Record items such as rice, dal, oil, sugar, or money given for them. Entries of type "Money" count as bhandara money and go towards expenses. "Item" entries are for the record only.',
-      thDonor:'Donor name',thWhat:'What was given / money for',thType:'Type',typeItem:'Item',typeMoney:'Money',thQty:'Quantity / amount',kindSum:'Total bhandara money',
+      thDonor:'Donor name',thWhat:'What was given / money for',thType:'Type',typeItem:'Item',typeMoney:'Money',thQty:'Quantity / amount',thPaymentMethod:'Payment method',thPaymentProof:'Payment / screenshot',cash:'Cash',online:'Online',thOnlineProof:'Online screenshot',addProof:'Add screenshot',kindSum:'Total bhandara money',
       phWhat:'e.g. rice / dal',phQtyItem:'e.g. 25 kg',phQtyMoney:'Amount ₹',
       sumH:'Summary',save:'Save',print:'Print / PDF',reset:'Start new ledger',
-      saved:'Ledger saved ✔',saveFail:'Could not save in this browser. Please take a Print / PDF.',confirmReset:'The whole ledger will be erased. Start new?',
+      saved:'Ledger saved ✔',saveFail:'Could not save in this browser. Please take a Print / PDF.',savingData:'Saving ledger to Firebase...',confirmReset:'The whole ledger will be erased. Start new?',
       fnDefault:'Function',ledgerLbl:'View / select earlier ledger',newLedger:'New ledger',delLedger:'Delete this ledger',newOpt:'(New ledger)',confirmDel:'This ledger will be deleted permanently. Delete?',thNote:'Description (shop / bill note)',thPhoto:'Bill photo',addPhoto:'Add photo',phNote:'e.g. Sharma Kirana, bill no. 123',noName:'Unnamed',
       sum1:'{name}{dt}: ₹{don} received from the bill books. Total expense was ₹{exp}.',
       sum2:'Bhandara money received: ₹{kc}, of which ₹{fb} went to expenses. The remaining ₹{bill} of expense was taken from the bill book donations.',
@@ -441,6 +536,21 @@ $(function () {
   function renumber(tb){ $(tb).find('tbody tr').each(function(i){ $(this).find('.sn').text(i + 1); }); }
   var del = '<td class="no-print"><button class="btn btn-sm btn-outline-danger del" title="Delete" aria-label="Delete"><i class="fa-solid fa-xmark"></i></button></td>';
 
+  function to12Hour(value){
+    if (!value) return '';
+    var match = String(value).match(/^(\d{1,2}):(\d{2})(?:\s*([AaPp][Mm]))?$/);
+    if (!match) return String(value);
+    var hour = parseInt(match[1], 10), minute = match[2];
+    if (match[3]) {
+      var meridiem = match[3].toUpperCase();
+      return String(hour).padStart(2, '0') + ':' + minute + ' ' + meridiem;
+    }
+    if (hour < 0 || hour > 23) return String(value);
+    var period = hour >= 12 ? 'PM' : 'AM';
+    hour = hour % 12 || 12;
+    return String(hour).padStart(2, '0') + ':' + minute + ' ' + period;
+  }
+
   function applyLang(){
     document.documentElement.lang = lang;
     document.title = t('appTitle');
@@ -452,7 +562,7 @@ $(function () {
       var keys = $(this).find('thead th').map(function(){ return $(this).data('i18n') || ''; }).get();
       $(this).find('tbody tr').each(function(){
         $(this).children('td').each(function(i){ if (keys[i]) $(this).attr('data-label', t(keys[i])); }); }); });
-    dayFromDate(); calc(); if (db) refreshList();
+    dayFromDate(); calc(); if (firestoreDb) refreshList();
   }
 
   function addBill(d){ d = d || {};
@@ -480,6 +590,8 @@ $(function () {
       '<td><input type="number" min="0" class="form-control e-amt" value="'+esc(d.amt)+'"></td>' +
       '<td><input type="number" min="0" class="form-control e-paid" data-ph="paidHint" value="'+esc(d.paid)+'"></td>' +
       '<td class="e-due">0</td>' +
+      '<td><input type="date" class="form-control e-paid-date" value="'+esc(d.paidDate)+'"></td>' +
+      '<td><input type="text" class="form-control e-paid-time" placeholder="10:30 AM" pattern="(0?[1-9]|1[0-2]):[0-5][0-9] (AM|PM)" value="'+esc(to12Hour(d.paidTime))+'"></td>' +
       '<td><input class="form-control e-note" data-ph="phNote" value="'+esc(d.note)+'"></td>' +
       '<td><label class="btn btn-sm btn-outline-secondary ph-add mb-0"><i class="fa-solid fa-camera action-icon"></i><span data-i18n="addPhoto"></span><input type="file" accept="image/*" multiple class="d-none ph-file"></label>' +
       '<span class="ph-view d-none"></span></td>' +
@@ -489,11 +601,21 @@ $(function () {
     renumber('#expTable'); }
   function addKind(d){ d = d || {};
     var m = d.type === 'money';
-    $('#kindTable tbody').append('<tr><td class="sn"></td>' +
+    var cash = d.method !== 'online';
+    var tr = $('<tr><td class="sn"></td>' +
       '<td><input class="form-control k-name" value="'+esc(d.name)+'"></td>' +
       '<td><input class="form-control k-item" data-ph="phWhat" value="'+esc(d.item)+'"></td>' +
       '<td><select class="form-select k-type"><option value="item" data-i18n="typeItem"'+(m?'':' selected')+'></option><option value="money" data-i18n="typeMoney"'+(m?' selected':'')+'></option></select></td>' +
-      '<td><input type="'+(m?'number':'text')+'" min="0" class="form-control k-qty" data-ph="'+(m?'phQtyMoney':'phQtyItem')+'" value="'+esc(d.qty)+'"></td>' + del + '</tr>');
+      '<td><input type="'+(m?'number':'text')+'" min="0" class="form-control k-qty" data-ph="'+(m?'phQtyMoney':'phQtyItem')+'" value="'+esc(d.qty)+'"></td>' +
+      '<td><input type="date" class="form-control k-date" value="'+esc(d.date)+'"></td>' +
+      '<td><input type="text" class="form-control k-time" placeholder="10:30 AM" pattern="(0?[1-9]|1[0-2]):[0-5][0-9] (AM|PM)" value="'+esc(to12Hour(d.time))+'"></td>' +
+      '<td><select class="form-select k-method mb-1"><option value="cash" data-i18n="cash"'+(cash?' selected':'')+'></option><option value="online" data-i18n="online"'+(cash?'':' selected')+'></option></select>' +
+      '<label class="btn btn-sm btn-outline-secondary k-proof-add mb-0'+(cash?' d-none':'')+'"><i class="fa-solid fa-camera action-icon"></i><span data-i18n="addProof"></span><input type="file" accept="image/*" multiple class="d-none ph-file"></label>' +
+      '<span class="ph-view d-none"></span></td>' +
+      del + '</tr>');
+    tr.children('td:last').addClass('dl');
+    $('#kindTable tbody').append(tr);
+    setImgs(tr, Array.isArray(d.imgs) ? d.imgs : (d.img ? [d.img] : []));
     renumber('#kindTable'); }
 
   function dayFromDate(){
@@ -502,7 +624,9 @@ $(function () {
   }
 
   function calc(){
-    var don = num($('#donation').val()), bills = 0, exp = 0, paid = 0, due = 0, kc = 0, top = null, topAmt = 0, kinds = 0;
+    var don = num($('#donationOther').val()), bills = 0, exp = 0, paid = 0, due = 0, kc = 0, top = null, topAmt = 0, kinds = 0;
+    $('.don-count').each(function(){ don += num($(this).val()) * Number($(this).data('denom')); });
+    $('#donation').val(don);
     $('#billTable tbody tr').each(function(){
       var a = $(this).find('.b-from').val(), b = $(this).find('.b-to').val(), c = 0;
       if (a !== '' && b !== '' && num(b) >= num(a)) c = num(b) - num(a) + 1;
@@ -545,11 +669,14 @@ $(function () {
   }
 
   function collect(){
+    var donationCounts = {};
+    $('.don-count').each(function(){ donationCounts[$(this).data('denom')] = $(this).val(); });
     return {
       fn: {name: $('#fnName').val(), date: $('#fnDate').val()}, donation: $('#donation').val(),
+      donationCounts: donationCounts, donationOther: $('#donationOther').val(),
       bills: $('#billTable tbody tr').map(function(){ var r = $(this); return {book: r.find('.b-book').val(), from: r.find('.b-from').val(), to: r.find('.b-to').val()}; }).get(),
-      exp: $('#expTable tbody tr').map(function(){ var r = $(this); return {name: r.find('.e-name').val(), amt: r.find('.e-amt').val(), paid: r.find('.e-paid').val(), note: r.find('.e-note').val(), imgs: r.data('imgs') || []}; }).get(),
-      kind: $('#kindTable tbody tr').map(function(){ var r = $(this); return {name: r.find('.k-name').val(), item: r.find('.k-item').val(), type: r.find('.k-type').val(), qty: r.find('.k-qty').val()}; }).get()
+      exp: $('#expTable tbody tr').map(function(){ var r = $(this); return {name: r.find('.e-name').val(), amt: r.find('.e-amt').val(), paid: r.find('.e-paid').val(), paidDate: r.find('.e-paid-date').val(), paidTime: r.find('.e-paid-time').val(), note: r.find('.e-note').val(), imgs: r.data('imgs') || []}; }).get(),
+      kind: $('#kindTable tbody tr').map(function(){ var r = $(this); return {name: r.find('.k-name').val(), item: r.find('.k-item').val(), type: r.find('.k-type').val(), qty: r.find('.k-qty').val(), date: r.find('.k-date').val(), time: r.find('.k-time').val(), method: r.find('.k-method').val(), imgs: r.data('imgs') || []}; }).get()
     };
   }
 
@@ -574,29 +701,58 @@ $(function () {
     });
   }
 
-  /* ---- IndexedDB: saved ledgers (with bill photos) ---- */
-  var db = null, curId = null, timer = null, loading = false;
-  function dbOpen(cb){
-    if (!window.indexedDB) { cb(); return; }
-    var rq = indexedDB.open('rangMandir', 1);
-    rq.onupgradeneeded = function(){ rq.result.createObjectStore('ledgers', {keyPath: 'id'}); };
-    rq.onsuccess = function(){ db = rq.result; cb(); };
-    rq.onerror = function(){ cb(); };
+  /* ---- Cloud Firestore: ledgers collection ---- */
+  var curId = null, timer = null, loading = false;
+  async function dbAll(cb){
+    if (!firestoreDb || !firebaseUser) return cb([]);
+    try {
+      var q = query(collection(firestoreDb, 'ledgers'), where('ownerId', '==', firebaseUser.uid));
+      var snapshot = await getDocs(q);
+      var out = [];
+      snapshot.forEach(function(record){ out.push(record.data()); });
+      out.sort(function(a, b){ return (b.updated || 0) - (a.updated || 0); });
+      cb(out);
+    } catch (error) {
+      console.error("Firestore load failed:", error);
+      showToast("Could not load ledgers from Firestore.", "error");
+      cb([]);
+    }
   }
-  function dbAll(cb){
-    if (!db) return cb([]);
-    var out = [];
-    db.transaction('ledgers').objectStore('ledgers').openCursor().onsuccess = function(e){
-      var c = e.target.result;
-      if (c) { out.push(c.value); c['continue'](); }
-      else cb(out.sort(function(a, b){ return b.updated - a.updated; })); };
+  async function dbGet(id, cb){
+    if (!firestoreDb) return cb(null);
+    try {
+      var snapshot = await getDoc(doc(firestoreDb, 'ledgers', String(id)));
+      cb(snapshot.exists() ? snapshot.data() : null);
+    } catch (error) {
+      console.error("Firestore ledger load failed:", error);
+      showToast("Could not load this ledger.", "error");
+      cb(null);
+    }
   }
-  function dbGet(id, cb){ db.transaction('ledgers').objectStore('ledgers').get(id).onsuccess = function(e){ cb(e.target.result); }; }
-  function dbPut(v, cb){
-    if (!db) { if (cb) cb(false); return; }
-    var tx = db.transaction('ledgers', 'readwrite'); tx.objectStore('ledgers').put(v);
-    tx.oncomplete = function(){ if (cb) cb(true); };
-    tx.onerror = function(){ if (cb) cb(false); };
+  async function dbPut(value, existed, cb){
+    if (!firestoreDb || !firebaseUser) {
+      setSaveLoader(false);
+      showToast("Firestore is not ready. Please try again.", "error");
+      if (cb) cb(false);
+      return;
+    }
+    try {
+      var record = Object.assign({}, value, {
+        id: String(value.id),
+        ownerId: firebaseUser.uid,
+        updated: Date.now(),
+        updatedAt: serverTimestamp()
+      });
+      await setDoc(doc(firestoreDb, 'ledgers', record.id), record, {merge: true});
+      setSaveLoader(false);
+      if (cb) cb(true);
+      showToast(existed ? "Ledger updated successfully." : "Ledger saved successfully.", "success");
+    } catch (error) {
+      setSaveLoader(false);
+      console.error("Firestore save/update failed:", error);
+      showToast(existed ? "Could not update ledger." : "Could not save ledger.", "error");
+      if (cb) cb(false);
+    }
   }
   function refreshList(){
     dbAll(function(all){
@@ -609,9 +765,11 @@ $(function () {
   }
   function persist(show){
     if (loading) return;
+    setSaveLoader(true);
+    var existed = !!curId;
     if (!curId) curId = Date.now();
     var l = collect(); l.id = curId; l.updated = Date.now();
-    dbPut(l, function(ok){ if (!ok) alert(t('saveFail')); else { refreshList(); if (show) alert(t('saved')); } });
+    dbPut(l, existed, function(ok){ if (ok) refreshList(); });
   }
   function later(){ if (loading) return; clearTimeout(timer); timer = setTimeout(function(){ persist(false); }, 500); }
 
@@ -619,7 +777,12 @@ $(function () {
     loading = true;
     $('#billTable tbody,#expTable tbody,#kindTable tbody').empty();
     l = l || {fn: {}, bills: [], exp: [], kind: []};
-    $('#fnName').val((l.fn || {}).name || ''); $('#fnDate').val((l.fn || {}).date || ''); $('#donation').val(l.donation || '');
+    var counts = l.donationCounts || {};
+    $('.don-count').each(function(){ $(this).val(counts[String($(this).data('denom'))] || ''); });
+    var otherDonation = l.donationOther;
+    if (typeof otherDonation === 'undefined') otherDonation = l.donationCounts ? '' : (l.donation || '');
+    $('#fnName').val((l.fn || {}).name || ''); $('#fnDate').val((l.fn || {}).date || '');
+    $('#donationOther').val(otherDonation);
     (l.bills || []).forEach(addBill); (l.exp || []).forEach(addExp); (l.kind || []).forEach(addKind);
     if (!$('#billTable tbody tr').length) addBill();
     if (!$('#expTable tbody tr').length) [0,1,2,3].forEach(function(i){ addExp({name: t('names')[i]}); });
@@ -654,6 +817,12 @@ $(function () {
   $(document).on('change', '.k-type', function(){
     var m = $(this).val() === 'money', q = $(this).closest('tr').find('.k-qty');
     q.val('').attr('type', m ? 'number' : 'text').data('ph', m ? 'phQtyMoney' : 'phQtyItem').attr('placeholder', t(m ? 'phQtyMoney' : 'phQtyItem')); });
+  $(document).on('change', '.k-method', function(){
+    var tr = $(this).closest('tr');
+    var online = $(this).val() === 'online';
+    tr.find('.k-proof-add').toggleClass('d-none', !online);
+    if (!online) { setImgs(tr, []); }
+  });
   $(document).on('change', '.ph-file', function(){
     var tr = $(this).closest('tr');
     var files = Array.prototype.slice.call(this.files || []);
@@ -681,6 +850,9 @@ $(function () {
     var tr = $(this).closest('tr');
     $('#lbImg').attr('src', $(this).attr('src')); $('#lbNote').text((tr.find('.e-name').val() || '') + (tr.find('.e-note').val() ? '\n' + tr.find('.e-note').val() : ''));
     $('#lightbox').addClass('on'); });
+  $(document).on('blur', '.e-paid-time, .k-time', function(){
+    $(this).val(to12Hour($(this).val()));
+  });
   $('#lightbox').on('click', function(e){ if (e.target.tagName !== 'IMG') $(this).removeClass('on'); });
   $(document).on('input change', 'input:not(.ph-file), select:not(#ledgerSel):not(#langSel)', function(){
     if (this.id === 'fnDate') dayFromDate(); calc(); later(); });
@@ -689,19 +861,40 @@ $(function () {
   $('#ledgerSel').on('change', function(){
     var id = $(this).val();
     if (!id) { curId = null; render(null); refreshList(); return; }
-    dbGet(Number(id), function(l){ curId = l.id; render(l); }); });
+    dbGet(id, function(l){ if (l) { curId = l.id; render(l); } else showToast("Could not find this ledger.", "error"); }); });
   $('#newLedger').on('click', function(){ curId = null; render(null); refreshList(); window.scrollTo(0, 0); });
-  $('#delLedger').on('click', function(){
+  $('#delLedger').on('click', async function(){
     if (!curId || !confirm(t('confirmDel'))) return;
-    var tx = db.transaction('ledgers', 'readwrite'); tx.objectStore('ledgers')['delete'](curId);
-    tx.oncomplete = function(){ curId = null;
-      dbAll(function(all){ if (all.length) { curId = all[0].id; render(all[0]); } else render(null); refreshList(); }); }; });
+    if (!firestoreDb || !firebaseUser) {
+      showToast("Firestore is not ready. Please try again.", "error");
+      return;
+    }
+    try {
+      await deleteDoc(doc(firestoreDb, 'ledgers', String(curId)));
+      curId = null;
+      showToast("Ledger deleted successfully.", "success");
+      dbAll(function(all){ if (all.length) { curId = all[0].id; render(all[0]); } else render(null); refreshList(); });
+    } catch (error) {
+      console.error("Firestore delete failed:", error);
+      showToast("Could not delete ledger.", "error");
+    }
+  });
   $('#saveBtn').on('click', function(){ persist(true); });
   window.addEventListener('beforeprint', preparePrintReceipts);
 
-  dbOpen(function(){
-    dbAll(function(all){ if (all.length) { curId = all[0].id; render(all[0]); } else render(null); refreshList(); });
-  });
+  if (!firebaseAuth || !firestoreDb) {
+    showToast("Firebase is unavailable. Check initialization.", "error");
+  } else {
+    onAuthStateChanged(firebaseAuth, function(user){
+      firebaseUser = user;
+      if (!user) return;
+      dbAll(function(all){ if (all.length) { curId = all[0].id; render(all[0]); } else render(null); refreshList(); });
+    });
+    signInAnonymously(firebaseAuth).catch(function(error){
+      console.error("Firebase anonymous authentication failed:", error);
+      showToast("Could not sign in to Firebase.", "error");
+    });
+  }
 });
 </script>
 </body>
