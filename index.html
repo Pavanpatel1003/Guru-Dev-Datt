@@ -190,7 +190,7 @@
     .no-print{display:none!important}body{background:#fff}.sec{break-inside:avoid;box-shadow:none}
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     input,select{border:none!important;background:transparent!important;padding:0!important;appearance:none}
-    #expTable th:nth-child(5),#expTable td:nth-child(5){display:none!important}
+    #expTable th:nth-child(7),#expTable td:nth-child(7){display:none!important}
     #printReceipts{display:block!important}
     .receipt-print-page{
       box-sizing:border-box;height:273mm;display:flex;flex-direction:column;align-items:stretch;
@@ -297,19 +297,23 @@
           <th style="width:50px" data-i18n="thSn"></th>
           <th style="min-width:220px" data-i18n="thExp"></th>
           <th style="min-width:130px" data-i18n="thAmt"></th>
+          <th style="min-width:130px" data-i18n="thPaid"></th>
+          <th style="min-width:120px" data-i18n="pendingTotal"></th>
           <th style="min-width:200px" data-i18n="thNote"></th>
           <th style="min-width:150px" data-i18n="thPhoto"></th>
           <th class="no-print" style="width:60px"></th>
         </tr></thead>
         <tbody></tbody>
         <tfoot><tr class="fw-bold"><td colspan="2" class="text-end" data-i18n="cExp"></td>
-          <td colspan="4" class="big">₹ <span id="expSum">0</span></td></tr></tfoot>
+          <td colspan="6" class="big">₹ <span id="expSum">0</span></td></tr></tfoot>
       </table></div>
       <datalist id="expNames"></datalist>
 
       <h3 data-i18n="howH"></h3>
       <table class="table table-bordered w-auto mb-0"><tbody>
         <tr><td class="pe-5" data-i18n="cExp"></td><td class="fw-bold">₹ <span id="sExp">0</span></td></tr>
+        <tr><td class="pe-5" data-i18n="paidTotal"></td><td class="fw-bold">₹ <span id="sPaid">0</span></td></tr>
+        <tr id="dueRow" style="display:none"><td class="pe-5" data-i18n="pendingTotal"></td><td class="fw-bold text-danger">₹ <span id="sDue">0</span></td></tr>
         <tr><td class="pe-5" data-i18n="fromBh"></td><td class="fw-bold">₹ <span id="sBhan">0</span></td></tr>
         <tr><td class="pe-5" data-i18n="fromBill" style="background:#fff3d6"></td><td class="fw-bold" style="background:#fff3d6">₹ <span id="sBill">0</span></td></tr>
         <tr id="extraRow" style="display:none"><td class="pe-5" data-i18n="extraL"></td><td class="fw-bold">₹ <span id="sExtra">0</span></td></tr>
@@ -367,7 +371,7 @@ $(function () {
       s2:'2. दान (बिल बुक से)',addBill:'बिल बुक जोड़ें',donLbl:'कुल दान कितना हुआ? (₹)',eg:'जैसे: ',billH:'बिल बुक का रिकॉर्ड',
       billHint:'हर बिल बुक में बिल नंबर कहाँ से शुरू हुआ और कहाँ तक चला, वह लिखें। नई बुक लेनी पड़े तो उसी नंबर की अलग लाइन जोड़ें।',
       thSn:'क्र.',thBook:'बिल बुक नंबर',thFrom:'बिल नंबर से (शुरू)',thTo:'बिल नंबर तक (खत्म)',thCnt:'कुल बिल',billSum:'कुल बिल कटे',
-      s3:'3. खर्चा',addExp:'खर्चा जोड़ें',thExp:'किस चीज़ का खर्चा',thAmt:'राशि (₹)',phExp:'जैसे: सब्जी',
+      s3:'3. खर्चा',addExp:'खर्चा जोड़ें',thExp:'किस चीज़ का खर्चा',thAmt:'कुल राशि (₹)',thPaid:'दिया (₹)',paidHint:'पूरा दिया हो तो खाली छोड़ें',paidTotal:'कुल दिया',pendingTotal:'बाकी (₹)',sumDue:'कुल ₹{due} अभी देना बाकी है.',phExp:'जैसे: सब्जी',
       howH:'खर्चा कैसे पूरा हुआ',fromBh:'भंडारा के पैसों से दिया',fromBill:'बाकी खर्चा, बिल बुक के दान से लिया',extraL:'भंडारा के पैसे जो खर्चे से बच गए',
       s4:'4. भंडारा / सामान दान (अलग हिसाब)',addKind:'सामान दान जोड़ें',
       kindHint:'चावल, दाल, तेल, खांड जैसा सामान या उसके पैसे जो लोग देते हैं, उनका रिकॉर्ड यहाँ लिखें। "पैसे" वाली रकम भंडारा के पैसे बनकर खर्चे में लगेगी। "सामान" वाली एंट्री सिर्फ रिकॉर्ड के लिए है।',
@@ -388,7 +392,7 @@ $(function () {
       s2:'2. દાન (બિલ બુકમાંથી)',addBill:'બિલ બુક ઉમેરો',donLbl:'કુલ દાન કેટલું થયું? (₹)',eg:'જેમ કે: ',billH:'બિલ બુકનો રેકોર્ડ',
       billHint:'દરેક બિલ બુકમાં બિલ નંબર ક્યાંથી શરૂ થયો અને ક્યાં સુધી ચાલ્યો તે લખો. નવી બુક લેવી પડે તો તે જ નંબરની અલગ લાઇન ઉમેરો.',
       thSn:'ક્ર.',thBook:'બિલ બુક નંબર',thFrom:'બિલ નંબરથી (શરૂ)',thTo:'બિલ નંબર સુધી (પૂરું)',thCnt:'કુલ બિલ',billSum:'કુલ બિલ કપાયા',
-      s3:'3. ખર્ચ',addExp:'ખર્ચ ઉમેરો',thExp:'શેનો ખર્ચ',thAmt:'રકમ (₹)',phExp:'જેમ કે: શાકભાજી',
+      s3:'3. ખર્ચ',addExp:'ખર્ચ ઉમેરો',thExp:'શેનો ખર્ચ',thAmt:'કુલ રકમ (₹)',thPaid:'આપ્યા (₹)',paidHint:'પૂરા આપ્યા હોય તો ખાલી રાખો',paidTotal:'કુલ આપ્યા',pendingTotal:'બાકી (₹)',sumDue:'કુલ ₹{due} હજુ આપવાના બાકી છે.',phExp:'જેમ કે: શાકભાજી',
       howH:'ખર્ચ કેવી રીતે પૂરો થયો',fromBh:'ભંડારાના પૈસામાંથી આપ્યું',fromBill:'બાકીનો ખર્ચ, બિલ બુકના દાનમાંથી લીધો',extraL:'ભંડારાના પૈસા જે ખર્ચમાંથી બચ્યા',
       s4:'4. ભંડારા / સામાન दान (અલગ હિસાબ)',addKind:'સામાન દાન ઉમેરો',
       kindHint:'ચોખા, દાળ, તેલ, ખાંડ જેવો સામાન અથવા તેના પૈસા જે લોકો આપે છે, તેનો રેકોર્ડ અહીં લખો. "પૈસા" વાળી રકમ ભંડારાના પૈસા બનીને ખર્ચમાં વપરાશે. "સામાન" વાળી એન્ટ્રી ફક્ત રેકોર્ડ માટે છે.',
@@ -409,7 +413,7 @@ $(function () {
       s2:'2. Donations (from bill book)',addBill:'Add bill book',donLbl:'Total donation received (₹)',eg:'e.g. ',billH:'Bill book record',
       billHint:'For each bill book, write where the bill numbers started and where they ended. If a new book with the same number is taken, add a separate line.',
       thSn:'No.',thBook:'Bill book no.',thFrom:'Bill no. from (start)',thTo:'Bill no. to (end)',thCnt:'Bills',billSum:'Total bills issued',
-      s3:'3. Expenses',addExp:'Add expense',thExp:'Expense for',thAmt:'Amount (₹)',phExp:'e.g. Vegetables',
+      s3:'3. Expenses',addExp:'Add expense',thExp:'Expense for',thAmt:'Total amount (₹)',thPaid:'Paid (₹)',paidHint:'Leave blank if fully paid',paidTotal:'Total paid',pendingTotal:'Due (₹)',sumDue:'₹{due} is still due in total.',phExp:'e.g. Vegetables',
       howH:'How the expense was covered',fromBh:'Paid from bhandara money',fromBill:'Remaining expense, taken from bill book',extraL:'Bhandara money left after expenses',
       s4:'4. Bhandara / item donations (separate)',addKind:'Add item donation',
       kindHint:'Record items such as rice, dal, oil, sugar, or money given for them. Entries of type "Money" count as bhandara money and go towards expenses. "Item" entries are for the record only.',
@@ -474,6 +478,8 @@ $(function () {
     var tr = $('<tr><td class="sn"></td>' +
       '<td><input list="expNames" class="form-control e-name" data-ph="phExp" value="'+esc(d.name)+'"></td>' +
       '<td><input type="number" min="0" class="form-control e-amt" value="'+esc(d.amt)+'"></td>' +
+      '<td><input type="number" min="0" class="form-control e-paid" data-ph="paidHint" value="'+esc(d.paid)+'"></td>' +
+      '<td class="e-due">0</td>' +
       '<td><input class="form-control e-note" data-ph="phNote" value="'+esc(d.note)+'"></td>' +
       '<td><label class="btn btn-sm btn-outline-secondary ph-add mb-0"><i class="fa-solid fa-camera action-icon"></i><span data-i18n="addPhoto"></span><input type="file" accept="image/*" multiple class="d-none ph-file"></label>' +
       '<span class="ph-view d-none"></span></td>' +
@@ -496,13 +502,17 @@ $(function () {
   }
 
   function calc(){
-    var don = num($('#donation').val()), bills = 0, exp = 0, kc = 0, top = null, topAmt = 0, kinds = 0;
+    var don = num($('#donation').val()), bills = 0, exp = 0, paid = 0, due = 0, kc = 0, top = null, topAmt = 0, kinds = 0;
     $('#billTable tbody tr').each(function(){
       var a = $(this).find('.b-from').val(), b = $(this).find('.b-to').val(), c = 0;
       if (a !== '' && b !== '' && num(b) >= num(a)) c = num(b) - num(a) + 1;
       $(this).find('.b-cnt').text(c || '–'); bills += c; });
     $('#expTable tbody tr').each(function(){
-      var a = num($(this).find('.e-amt').val()); exp += a;
+      var r = $(this), a = num(r.find('.e-amt').val()), paidValue = r.find('.e-paid').val();
+      var p = paidValue === '' ? a : num(paidValue);
+      var outstanding = Math.max(a - p, 0);
+      r.find('.e-due').text(money(outstanding));
+      exp += a; paid += p; due += outstanding;
       if (a > topAmt) { topAmt = a; top = $(this).find('.e-name').val() || t('noName'); } });
     $('#kindTable tbody tr').each(function(){
       var r = $(this);
@@ -512,6 +522,8 @@ $(function () {
     var fb = Math.min(exp, kc), bill = exp - fb, extra = kc - fb, bal = don - bill;
     $('#tDonation').text(money(don));
     $('#tExpense,#expSum,#sExp').text(money(exp));
+    $('#sPaid').text(money(paid)); $('#sDue').text(money(due));
+    $('#dueRow').toggle(due > 0);
     $('#tBhandara,#kindSum').text(money(kc));
     $('#sBhan').text(money(fb)); $('#sBill').text(money(bill)); $('#sExtra').text(money(extra));
     $('#extraRow').toggle(extra > 0);
@@ -525,6 +537,7 @@ $(function () {
       f('sum2', {kc: money(kc), fb: money(fb), bill: money(bill)}) + '\n' +
       (extra > 0 ? f('sum3', {extra: money(extra)}) + '\n' : '') +
       (bal >= 0 ? f('sumPos', {bal: money(bal)}) : f('sumNeg', {bal: money(-bal)}));
+    if (due > 0) s += '\n' + f('sumDue', {due: money(due)});
     if (bills) s += '\n' + f('sumBills', {n: bills});
     if (top) s += '\n' + f('sumTop', {name: top, amt: money(topAmt)});
     s += '\n' + f('sumKinds', {n: kinds});
@@ -535,7 +548,7 @@ $(function () {
     return {
       fn: {name: $('#fnName').val(), date: $('#fnDate').val()}, donation: $('#donation').val(),
       bills: $('#billTable tbody tr').map(function(){ var r = $(this); return {book: r.find('.b-book').val(), from: r.find('.b-from').val(), to: r.find('.b-to').val()}; }).get(),
-      exp: $('#expTable tbody tr').map(function(){ var r = $(this); return {name: r.find('.e-name').val(), amt: r.find('.e-amt').val(), note: r.find('.e-note').val(), imgs: r.data('imgs') || []}; }).get(),
+      exp: $('#expTable tbody tr').map(function(){ var r = $(this); return {name: r.find('.e-name').val(), amt: r.find('.e-amt').val(), paid: r.find('.e-paid').val(), note: r.find('.e-note').val(), imgs: r.data('imgs') || []}; }).get(),
       kind: $('#kindTable tbody tr').map(function(){ var r = $(this); return {name: r.find('.k-name').val(), item: r.find('.k-item').val(), type: r.find('.k-type').val(), qty: r.find('.k-qty').val()}; }).get()
     };
   }
