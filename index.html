@@ -125,6 +125,15 @@
   .table tfoot td{background:#fbf5e9;font-weight:700}
   .table tbody tr{transition:background .15s}
   .table tbody tr:hover{background:#fffdf8}
+  .table-responsive{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #kindTable{min-width:1180px;width:100%}
+  #kindTable th,#kindTable td{padding:.55rem .48rem}
+  #kindTable th:nth-child(4),#kindTable td:nth-child(4){width:150px;min-width:150px}
+  #kindTable th:nth-child(8),#kindTable td:nth-child(8){width:220px;min-width:220px}
+  #kindTable .form-control,#kindTable .form-select{
+    width:100%;min-width:0;padding:.55rem .65rem;white-space:nowrap
+  }
+  #kindTable .k-method{max-width:105px}
   .big{font-size:1.35rem;font-weight:700}
   .cnt{font-weight:700;text-align:center;white-space:nowrap}
   .btn-main{
@@ -173,6 +182,7 @@
     body{font-size:1rem}
     .hero{padding:1rem 0}
     .hero .container{align-items:center}
+    #kindTable{min-width:0}
     .rt thead{display:none}
     .rt,.rt tbody,.rt tfoot{display:block;width:100%}
     .rt tbody tr{
@@ -373,7 +383,7 @@
           <th style="width:50px" data-i18n="thSn"></th>
           <th style="min-width:170px" data-i18n="thDonor"></th>
           <th style="min-width:170px" data-i18n="thWhat"></th>
-          <th style="width:130px" data-i18n="thType"></th>
+          <th style="min-width:150px" data-i18n="thType"></th>
           <th style="min-width:150px" data-i18n="thQty"></th>
           <th style="min-width:150px" data-i18n="thDonationDate"></th>
           <th style="min-width:120px" data-i18n="thDonationTime"></th>
@@ -555,6 +565,10 @@ $(function () {
     document.documentElement.lang = lang;
     document.title = t('appTitle');
     $('[data-i18n]').each(function(){ $(this).text(t($(this).data('i18n'))); });
+    $('.k-type option[value="item"]').text(t('typeItem'));
+    $('.k-type option[value="money"]').text(t('typeMoney'));
+    $('.k-method option[value="cash"]').text(t('cash'));
+    $('.k-method option[value="online"]').text(t('online'));
     $('[data-ph]').each(function(){ $(this).attr('placeholder', t($(this).data('ph')) + ($(this).data('ph-s') || '')); });
     $('#expNames').html(T[lang].names.map(function(n){ return '<option value="'+esc(n)+'">'; }).join(''));
     $('#langSel').val(lang);
@@ -605,16 +619,20 @@ $(function () {
     var tr = $('<tr><td class="sn"></td>' +
       '<td><input class="form-control k-name" value="'+esc(d.name)+'"></td>' +
       '<td><input class="form-control k-item" data-ph="phWhat" value="'+esc(d.item)+'"></td>' +
-      '<td><select class="form-select k-type"><option value="item" data-i18n="typeItem"'+(m?'':' selected')+'></option><option value="money" data-i18n="typeMoney"'+(m?' selected':'')+'></option></select></td>' +
+      '<td><select class="form-select k-type"><option value="item"'+(m?'':' selected')+'>'+esc(t('typeItem'))+'</option><option value="money"'+(m?' selected':'')+'>'+esc(t('typeMoney'))+'</option></select></td>' +
       '<td><input type="'+(m?'number':'text')+'" min="0" class="form-control k-qty" data-ph="'+(m?'phQtyMoney':'phQtyItem')+'" value="'+esc(d.qty)+'"></td>' +
       '<td><input type="date" class="form-control k-date" value="'+esc(d.date)+'"></td>' +
       '<td><input type="text" class="form-control k-time" placeholder="10:30 AM" pattern="(0?[1-9]|1[0-2]):[0-5][0-9] (AM|PM)" value="'+esc(to12Hour(d.time))+'"></td>' +
-      '<td><select class="form-select k-method mb-1"><option value="cash" data-i18n="cash"'+(cash?' selected':'')+'></option><option value="online" data-i18n="online"'+(cash?'':' selected')+'></option></select>' +
+      '<td><select class="form-select k-method mb-1"><option value="cash"'+(cash?' selected':'')+'>'+esc(t('cash'))+'</option><option value="online"'+(cash?'':' selected')+'>'+esc(t('online'))+'</option></select>' +
       '<label class="btn btn-sm btn-outline-secondary k-proof-add mb-0'+(cash?' d-none':'')+'"><i class="fa-solid fa-camera action-icon"></i><span data-i18n="addProof"></span><input type="file" accept="image/*" multiple class="d-none ph-file"></label>' +
       '<span class="ph-view d-none"></span></td>' +
       del + '</tr>');
     tr.children('td:last').addClass('dl');
     $('#kindTable tbody').append(tr);
+    tr.find('.k-type option[value="item"]').text(t('typeItem'));
+    tr.find('.k-type option[value="money"]').text(t('typeMoney'));
+    tr.find('.k-method option[value="cash"]').text(t('cash'));
+    tr.find('.k-method option[value="online"]').text(t('online'));
     setImgs(tr, Array.isArray(d.imgs) ? d.imgs : (d.img ? [d.img] : []));
     renumber('#kindTable'); }
 
@@ -706,8 +724,7 @@ $(function () {
   async function dbAll(cb){
     if (!firestoreDb || !firebaseUser) return cb([]);
     try {
-      var q = query(collection(firestoreDb, 'ledgers'), where('ownerId', '==', firebaseUser.uid));
-      var snapshot = await getDocs(q);
+      var snapshot = await getDocs(collection(firestoreDb, 'ledgers'));
       var out = [];
       snapshot.forEach(function(record){ out.push(record.data()); });
       out.sort(function(a, b){ return (b.updated || 0) - (a.updated || 0); });
@@ -854,7 +871,9 @@ $(function () {
     $(this).val(to12Hour($(this).val()));
   });
   $('#lightbox').on('click', function(e){ if (e.target.tagName !== 'IMG') $(this).removeClass('on'); });
-  $(document).on('input change', 'input:not(.ph-file), select:not(#ledgerSel):not(#langSel)', function(){
+  $(document).on('input', 'input:not(.ph-file), select:not(#ledgerSel):not(#langSel)', function(){
+    if (this.id === 'fnDate') dayFromDate(); calc(); });
+  $(document).on('change', 'input:not(.ph-file), select:not(#ledgerSel):not(#langSel)', function(){
     if (this.id === 'fnDate') dayFromDate(); calc(); later(); });
   $('#langSel').on('change', function(){
     lang = $(this).val(); try { localStorage.setItem(LKEY, lang); } catch (e) {} applyLang(); });
