@@ -172,6 +172,16 @@
     min-width:220px;padding:1.25rem 1.5rem;border-radius:14px;text-align:center;
     background:rgba(77,17,27,.96);box-shadow:0 18px 45px rgba(0,0,0,.28)
   }
+  #loginOverlay{
+    position:fixed;inset:0;z-index:3500;display:none;align-items:center;justify-content:center;
+    padding:1rem;background:rgba(77,17,27,.72);backdrop-filter:blur(5px)
+  }
+  #loginOverlay.on{display:flex}
+  .login-card{
+    width:min(390px,100%);padding:1.35rem;border-radius:16px;background:#fff;
+    box-shadow:0 18px 45px rgba(0,0,0,.25)
+  }
+  .login-card h2{font-size:1.35rem;font-weight:700;color:var(--maroon);margin-bottom:.9rem}
   .save-spinner{
     width:42px;height:42px;margin:0 auto .75rem;border-radius:50%;
     border:4px solid rgba(255,255,255,.28);border-top-color:#ffd88a;
@@ -258,6 +268,7 @@
         <option value="hi">हिन्दी</option><option value="gu">ગુજરાતી</option><option value="en">English</option>
       </select>
       <i class="fa-solid fa-chevron-down lang-chevron" aria-hidden="true"></i>
+      <button id="logoutBtn" class="btn btn-light ms-2 d-none" type="button" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
     </div>
   </div>
 </header>
@@ -418,6 +429,17 @@
 
 <div id="lightbox" class="no-print"><div class="in"><img id="lbImg" alt=""><p id="lbNote"></p><button class="btn btn-light" id="lbClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div></div>
 <section id="printReceipts" aria-hidden="true"></section>
+<div id="loginOverlay" class="on" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <form id="loginForm" class="login-card">
+    <h2 id="loginTitle" data-i18n="loginTitle">Login</h2>
+    <label class="form-label fw-semibold" data-i18n="loginEmail">Email / Username</label>
+    <input id="loginEmail" type="text" class="form-control mb-3" autocomplete="username" required>
+    <label class="form-label fw-semibold" data-i18n="loginPassword">Password</label>
+    <input id="loginPassword" type="password" class="form-control mb-3" autocomplete="current-password" required>
+    <button id="loginSubmit" type="submit" class="btn btn-main w-100" data-i18n="loginSubmit">Login</button>
+    <button id="createAccountBtn" type="button" class="btn btn-outline-secondary w-100 mt-2" data-i18n="createAccount">Create account</button>
+  </form>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="saveLoader" role="status" aria-live="polite" aria-label="Saving">
   <div class="save-loader-box"><div class="save-spinner"></div><div data-i18n="savingData"></div></div>
@@ -426,7 +448,7 @@
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, collection, doc, getDocs, getDoc, setDoc, deleteDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 function showToast(message, type){
@@ -496,7 +518,8 @@ $(function () {
       sum3:'भंडारा के ₹{extra} खर्चे से बच गए.',sumPos:'बिल बुक में बचा हुआ बैलेंस ₹{bal} है.',sumNeg:'बिल बुक के दान से ₹{bal} ज्यादा लगे (घाटा).',
       sumBills:'बिल बुक से कुल {n} बिल कटे.',sumTop:'सबसे ज्यादा खर्चा "{name}" में हुआ: ₹{amt}.',sumKinds:'भंडारा / सामान दान के कुल {n} रिकॉर्ड दर्ज हैं.',
       days:['रविवार','सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार'],
-      names:['सब्जी','रसोई बनाने वाले','मंडप','पानी की बोतल','बर्तन मांजने वाले','सब्जी काटने वाले','किराना','गैस','लाइट / साउंड','अन्य']},
+      names:['सब्जी','रसोई बनाने वाले','मंडप','पानी की बोतल','बर्तन मांजने वाले','सब्जी काटने वाले','किराना','गैस','लाइट / साउंड','अन्य'],
+      loginTitle:'लॉगिन',loginEmail:'यूज़रनेम',loginPassword:'पासवर्ड',loginSubmit:'लॉगिन करें',createAccount:'नया अकाउंट बनाएँ',loginFailed:'यूज़रनेम या पासवर्ड गलत है',accountCreated:'अकाउंट बन गया. अब लॉगिन हो गया है',loginSuccess:'लॉगिन हो गया',logoutDone:'लॉगआउट हो गया'},
     gu:{appTitle:'રંગ મંદિર – મહાપ્રસાદ હિસાબ',appSub:'દાન, બિલ બુક, ખર્ચ અને ભંડારા સામાનનો સ્પષ્ટ રેકોર્ડ',
       s1:'1. કાર્યક્રમની માહિતી',fnName:'કયો કાર્યક્રમ છે?',fnNamePh:'જેમ કે: રંગ જયંતી મહાપ્રસાદ',fnDate:'ક્યારે થયો? (તારીખ)',fnDay:'વાર',auto:'આપોઆપ',
       cDon:'બિલ બુકનું કુલ દાન',cExp:'કુલ ખર્ચ',cBh:'ભંડારાના પૈસા',cBal:'બિલ બુકમાં બચેલું બેલેન્સ',
@@ -517,7 +540,8 @@ $(function () {
       sum3:'ભંડારાના ₹{extra} ખર્ચમાંથી બચ્યા.',sumPos:'બિલ બુકમાં બચેલું બેલેન્સ ₹{bal} છે.',sumNeg:'બિલ બુકના દાનમાંથી ₹{bal} વધુ વપરાયા (ખોટ).',
       sumBills:'બિલ બુકમાંથી કુલ {n} બિલ કપાયા.',sumTop:'સૌથી વધુ ખર્ચ "{name}" માં થયો: ₹{amt}.',sumKinds:'ભંડારા / સામાન દાનના કુલ {n} રેકોર્ડ નોંધાયા છે.',
       days:['રવિવાર','સોમવાર','મંગળવાર','બુધવાર','ગુરુવાર','શુક્રવાર','શનિવાર'],
-      names:['શાકભાજી','રસોઈ બનાવનાર','મંડપ','પાણીની બોટલ','વાસણ માંજનાર','શાક કાપનાર','કરિયાણું','ગેસ','લાઇટ / સાઉન્ડ','અન્ય']},
+      names:['શાકભાજી','રસોઈ બનાવનાર','મંડપ','પાણીની બોટલ','વાસણ માંજનાર','શાક કાપનાર','કરિયાણું','ગેસ','લાઇટ / સાઉન્ડ','અન્ય'],
+      loginTitle:'લૉગિન',loginEmail:'યુઝરનેમ',loginPassword:'પાસવર્ડ',loginSubmit:'લૉગિન કરો',createAccount:'નવો એકાઉન્ટ બનાવો',loginFailed:'યુઝરનેમ અથવા પાસવર્ડ ખોટો છે',accountCreated:'એકાઉન્ટ બની ગયું. હવે લૉગિન થઈ ગયું છે',loginSuccess:'લૉગિન થયું',logoutDone:'લૉગઆઉટ થયું'},
     en:{appTitle:'Rang Mandir – Mahaprasad Ledger',appSub:'Clear record of donations, bill books, expenses and bhandara items',
       s1:'1. Function details',fnName:'Which function is it?',fnNamePh:'e.g. Rang Jayanti Mahaprasad',fnDate:'When? (date)',fnDay:'Day',auto:'Auto',
       cDon:'Total bill book donation',cExp:'Total expense',cBh:'Bhandara money',cBal:'Balance left in bill book',
@@ -538,7 +562,8 @@ $(function () {
       sum3:'₹{extra} of bhandara money was left after expenses.',sumPos:'Balance left in the bill book: ₹{bal}.',sumNeg:'₹{bal} more than the bill book donations was spent (deficit).',
       sumBills:'{n} bills were issued from the bill books.',sumTop:'The highest expense was "{name}": ₹{amt}.',sumKinds:'{n} bhandara / item donation records are entered.',
       days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
-      names:['Vegetables','Cooks','Mandap','Water bottles','Utensil washers','Vegetable cutters','Groceries','Gas','Light / sound','Other']}
+      names:['Vegetables','Cooks','Mandap','Water bottles','Utensil washers','Vegetable cutters','Groceries','Gas','Light / sound','Other'],
+      loginTitle:'Login',loginEmail:'Username',loginPassword:'Password',loginSubmit:'Login',createAccount:'Create account',loginFailed:'Incorrect username or password',accountCreated:'Account created and logged in',loginSuccess:'Login successful',logoutDone:'Logged out'}
   };
   var lang = 'hi';
   try { lang = localStorage.getItem(LKEY) || 'hi'; } catch (e) {}
@@ -757,7 +782,8 @@ $(function () {
   async function dbAll(cb){
     if (!firestoreDb || !firebaseUser) return cb([]);
     try {
-      var snapshot = await getDocs(collection(firestoreDb, 'ledgers'));
+      var q = query(collection(firestoreDb, 'ledgers'), where('ownerId', '==', firebaseUser.uid));
+      var snapshot = await getDocs(q);
       var out = [];
       snapshot.forEach(function(record){ out.push(record.data()); });
       out.sort(function(a, b){ return (b.updated || 0) - (a.updated || 0); });
@@ -934,17 +960,68 @@ $(function () {
   $('#saveBtn').on('click', function(){ persist(true); });
   window.addEventListener('beforeprint', preparePrintReceipts);
 
+  function authEmail(value){
+    value = String(value || '').trim();
+    return value.includes('@') ? value : value + '@rangmandir.local';
+  }
+
+  $('#loginForm').on('submit', async function(e){
+    e.preventDefault();
+    var email = authEmail($('#loginEmail').val());
+    var password = $('#loginPassword').val();
+    try {
+      await signInWithEmailAndPassword(firebaseAuth, email, password);
+      showToast(t('loginSuccess'), 'success');
+    } catch (error) {
+      console.error("Login failed:", error);
+      showToast(t('loginFailed'), 'error');
+    }
+  });
+
+  $('#createAccountBtn').on('click', async function(){
+    var email = authEmail($('#loginEmail').val());
+    var password = $('#loginPassword').val();
+    if (!email || password.length < 6) {
+      showToast(lang === 'hi' ? 'पासवर्ड कम से कम 6 अक्षर का रखें' : (lang === 'gu' ? 'પાસવર્ડ ઓછામાં ઓછો 6 અક્ષરનો રાખો' : 'Password must be at least 6 characters'), 'error');
+      return;
+    }
+    try {
+      await createUserWithEmailAndPassword(firebaseAuth, email, password);
+      showToast(t('accountCreated'), 'success');
+    } catch (error) {
+      console.error("Account creation failed:", error);
+      showToast(error.message || t('loginFailed'), 'error');
+    }
+  });
+
+  $('#logoutBtn').on('click', async function(){
+    try {
+      await signOut(firebaseAuth);
+      curId = null;
+      render(null);
+      showToast(t('logoutDone'), 'success');
+    } catch (error) {
+      console.error("Logout failed:", error);
+      showToast(error.message, 'error');
+    }
+  });
+
   if (!firebaseAuth || !firestoreDb) {
     showToast("Firebase is unavailable. Check initialization.", "error");
   } else {
     onAuthStateChanged(firebaseAuth, function(user){
       firebaseUser = user;
-      if (!user) return;
+      if (!user || user.isAnonymous) {
+        if (user && user.isAnonymous) {
+          signOut(firebaseAuth).catch(function(){});
+        }
+        $('#loginOverlay').addClass('on');
+        $('#logoutBtn').addClass('d-none');
+        return;
+      }
+      $('#loginOverlay').removeClass('on');
+      $('#logoutBtn').removeClass('d-none');
       dbAll(function(all){ if (all.length) { curId = all[0].id; render(all[0]); } else render(null); refreshList(); });
-    });
-    signInAnonymously(firebaseAuth).catch(function(error){
-      console.error("Firebase anonymous authentication failed:", error);
-      showToast("Could not sign in to Firebase.", "error");
     });
   }
 });
