@@ -222,6 +222,7 @@
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     input,select{border:none!important;background:transparent!important;padding:0!important;appearance:none}
     #expTable th:nth-child(9),#expTable td:nth-child(9){display:none!important}
+    #kindTable th:nth-child(8),#kindTable td:nth-child(8){display:none!important}
     #printReceipts{display:block!important}
     .receipt-print-page{
       box-sizing:border-box;height:273mm;display:flex;flex-direction:column;align-items:stretch;
@@ -232,7 +233,12 @@
     .receipt-print-heading{padding:0 0 7mm;border-bottom:1px solid #cfc5b9;margin-bottom:7mm}
     .receipt-print-heading h1{font-size:18pt;font-weight:700;margin:0 0 2mm}
     .receipt-print-heading p{font-size:10pt;margin:0;color:#50453e}
-    .receipt-print-image{display:block;width:100%;max-height:238mm;flex:1 1 auto;min-height:0;object-fit:contain}
+    .receipt-print-image{
+      display:block;width:100%;height:238mm;max-height:238mm;
+      flex:1 1 238mm;min-height:0;
+      object-fit:contain;object-position:center;
+      background:#fff;border:1px solid #ddd;border-radius:2mm
+    }
   }
 </style>
 </head>
@@ -703,18 +709,45 @@ $(function () {
     var functionName = $('#fnName').val() || t('fnDefault');
     var date = $('#fnDate').val();
     var functionDetails = functionName + (date ? ' · ' + date : '');
+
+    function addImagePage(title, details, url, index, total){
+      var page = $('<article class="receipt-print-page"></article>');
+      var heading = $('<header class="receipt-print-heading"></header>');
+      heading.append($('<h1></h1>').text(title || t('noName')));
+      heading.append($('<p></p>').text(functionDetails));
+      if (details) heading.append($('<p></p>').text(details));
+      heading.append($('<p></p>').text((index + 1) + ' / ' + total));
+      page.append(heading);
+      page.append($('<img class="receipt-print-image" alt="Uploaded receipt or payment screenshot">').attr('src', url));
+      root.append(page);
+    }
+
     collect().exp.forEach(function(exp){
       var images = Array.isArray(exp.imgs) ? exp.imgs : (exp.img ? [exp.img] : []);
       images.forEach(function(url, index){
-        var page = $('<article class="receipt-print-page"></article>');
-        var heading = $('<header class="receipt-print-heading"></header>');
-        heading.append($('<h1></h1>').text(exp.name || t('noName')));
-        heading.append($('<p></p>').text(functionDetails));
-        if (exp.note) heading.append($('<p></p>').text(exp.note));
-        heading.append($('<p></p>').text((index + 1) + ' / ' + images.length));
-        page.append(heading);
-        page.append($('<img class="receipt-print-image" alt="Expense receipt">').attr('src', url));
-        root.append(page);
+        var details = exp.note || '';
+        if (exp.paidDate || exp.paidTime) {
+          details += (details ? ' · ' : '') +
+            (exp.paidDate ? exp.paidDate : '') +
+            (exp.paidTime ? ' ' + exp.paidTime : '');
+        }
+        addImagePage(exp.name || t('noName'), details, url, index, images.length);
+      });
+    });
+
+    collect().kind.forEach(function(kind){
+      if (kind.method !== 'online') return;
+      var images = Array.isArray(kind.imgs) ? kind.imgs : (kind.img ? [kind.img] : []);
+      images.forEach(function(url, index){
+        var title = kind.name || kind.item || t('noName');
+        var details = kind.item || '';
+        if (kind.qty) details += (details ? ' · ' : '') + kind.qty;
+        if (kind.date || kind.time) {
+          details += (details ? ' · ' : '') +
+            (kind.date ? kind.date : '') +
+            (kind.time ? ' ' + kind.time : '');
+        }
+        addImagePage(title, details, url, index, images.length);
       });
     });
   }
