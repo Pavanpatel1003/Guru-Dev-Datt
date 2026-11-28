@@ -182,6 +182,14 @@
     box-shadow:0 18px 45px rgba(0,0,0,.25)
   }
   .login-card h2{font-size:1.35rem;font-weight:700;color:var(--maroon);margin-bottom:.9rem}
+  .login-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:1rem}
+  .login-tab{
+    min-height:42px;border:1px solid #ded3c3;border-radius:9px;background:#fff;
+    color:var(--maroon);font-weight:700
+  }
+  .login-tab.active{background:var(--maroon);border-color:var(--maroon);color:#fff}
+  .login-mode-note{min-height:38px;margin-bottom:.65rem;color:#6f625b;font-size:.9rem}
+  #logoutBtn{height:46px;border-radius:10px;color:var(--maroon);font-weight:700}
   .save-spinner{
     width:42px;height:42px;margin:0 auto .75rem;border-radius:50%;
     border:4px solid rgba(255,255,255,.28);border-top-color:#ffd88a;
@@ -268,7 +276,9 @@
         <option value="hi">हिन्दी</option><option value="gu">ગુજરાતી</option><option value="en">English</option>
       </select>
       <i class="fa-solid fa-chevron-down lang-chevron" aria-hidden="true"></i>
-      <button id="logoutBtn" class="btn btn-light ms-2 d-none" type="button" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+      <button id="logoutBtn" class="btn btn-light ms-2 d-none" type="button" title="Logout">
+        <i class="fa-solid fa-right-from-bracket action-icon"></i><span id="loggedUser" data-i18n="logout"></span>
+      </button>
     </div>
   </div>
 </header>
@@ -432,12 +442,16 @@
 <div id="loginOverlay" class="on" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
   <form id="loginForm" class="login-card">
     <h2 id="loginTitle" data-i18n="loginTitle">Login</h2>
-    <label class="form-label fw-semibold" data-i18n="loginEmail">Email / Username</label>
-    <input id="loginEmail" type="text" class="form-control mb-3" autocomplete="username" required>
+    <div class="login-tabs" role="tablist">
+      <button id="loginModeBtn" type="button" class="login-tab active" role="tab" aria-selected="true" data-i18n="loginTab">Login</button>
+      <button id="createModeBtn" type="button" class="login-tab" role="tab" aria-selected="false" data-i18n="createTab">Create account</button>
+    </div>
+    <p id="loginModeNote" class="login-mode-note" data-i18n="loginNote"></p>
+    <label class="form-label fw-semibold" data-i18n="loginUsername">Username</label>
+    <input id="loginEmail" type="text" class="form-control mb-3" autocomplete="username" minlength="3" required>
     <label class="form-label fw-semibold" data-i18n="loginPassword">Password</label>
-    <input id="loginPassword" type="password" class="form-control mb-3" autocomplete="current-password" required>
+    <input id="loginPassword" type="password" class="form-control mb-3" autocomplete="current-password" minlength="6" required>
     <button id="loginSubmit" type="submit" class="btn btn-main w-100" data-i18n="loginSubmit">Login</button>
-    <button id="createAccountBtn" type="button" class="btn btn-outline-secondary w-100 mt-2" data-i18n="createAccount">Create account</button>
   </form>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -519,7 +533,7 @@ $(function () {
       sumBills:'बिल बुक से कुल {n} बिल कटे.',sumTop:'सबसे ज्यादा खर्चा "{name}" में हुआ: ₹{amt}.',sumKinds:'भंडारा / सामान दान के कुल {n} रिकॉर्ड दर्ज हैं.',
       days:['रविवार','सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार'],
       names:['सब्जी','रसोई बनाने वाले','मंडप','पानी की बोतल','बर्तन मांजने वाले','सब्जी काटने वाले','किराना','गैस','लाइट / साउंड','अन्य'],
-      loginTitle:'लॉगिन',loginEmail:'यूज़रनेम',loginPassword:'पासवर्ड',loginSubmit:'लॉगिन करें',createAccount:'नया अकाउंट बनाएँ',loginFailed:'यूज़रनेम या पासवर्ड गलत है',accountCreated:'अकाउंट बन गया. अब लॉगिन हो गया है',loginSuccess:'लॉगिन हो गया',logoutDone:'लॉगआउट हो गया'},
+      loginTitle:'यूज़र लॉगिन',loginUsername:'यूज़रनेम',loginPassword:'पासवर्ड',loginSubmit:'लॉगिन करें',loginTab:'लॉगिन',createTab:'नया अकाउंट',createAccount:'नया अकाउंट बनाएँ',loginFailed:'यूज़रनेम या पासवर्ड गलत है',accountCreated:'अकाउंट बन गया. अब लॉगिन हो गया है',loginSuccess:'लॉगिन हो गया',logout:'लॉगआउट',logoutDone:'लॉगआउट हो गया',loginNote:'पहले से अकाउंट है तो यूज़रनेम और पासवर्ड डालें.',createNote:'नया अकाउंट बनाने के लिए यूज़रनेम और कम से कम 6 अक्षरों का पासवर्ड दें.'},
     gu:{appTitle:'રંગ મંદિર – મહાપ્રસાદ હિસાબ',appSub:'દાન, બિલ બુક, ખર્ચ અને ભંડારા સામાનનો સ્પષ્ટ રેકોર્ડ',
       s1:'1. કાર્યક્રમની માહિતી',fnName:'કયો કાર્યક્રમ છે?',fnNamePh:'જેમ કે: રંગ જયંતી મહાપ્રસાદ',fnDate:'ક્યારે થયો? (તારીખ)',fnDay:'વાર',auto:'આપોઆપ',
       cDon:'બિલ બુકનું કુલ દાન',cExp:'કુલ ખર્ચ',cBh:'ભંડારાના પૈસા',cBal:'બિલ બુકમાં બચેલું બેલેન્સ',
@@ -541,7 +555,7 @@ $(function () {
       sumBills:'બિલ બુકમાંથી કુલ {n} બિલ કપાયા.',sumTop:'સૌથી વધુ ખર્ચ "{name}" માં થયો: ₹{amt}.',sumKinds:'ભંડારા / સામાન દાનના કુલ {n} રેકોર્ડ નોંધાયા છે.',
       days:['રવિવાર','સોમવાર','મંગળવાર','બુધવાર','ગુરુવાર','શુક્રવાર','શનિવાર'],
       names:['શાકભાજી','રસોઈ બનાવનાર','મંડપ','પાણીની બોટલ','વાસણ માંજનાર','શાક કાપનાર','કરિયાણું','ગેસ','લાઇટ / સાઉન્ડ','અન્ય'],
-      loginTitle:'લૉગિન',loginEmail:'યુઝરનેમ',loginPassword:'પાસવર્ડ',loginSubmit:'લૉગિન કરો',createAccount:'નવો એકાઉન્ટ બનાવો',loginFailed:'યુઝરનેમ અથવા પાસવર્ડ ખોટો છે',accountCreated:'એકાઉન્ટ બની ગયું. હવે લૉગિન થઈ ગયું છે',loginSuccess:'લૉગિન થયું',logoutDone:'લૉગઆઉટ થયું'},
+      loginTitle:'યુઝર લૉગિન',loginUsername:'યુઝરનેમ',loginPassword:'પાસવર્ડ',loginSubmit:'લૉગિન કરો',loginTab:'લૉગિન',createTab:'નવો એકાઉન્ટ',createAccount:'નવો એકાઉન્ટ બનાવો',loginFailed:'યુઝરનેમ અથવા પાસવર્ડ ખોટો છે',accountCreated:'એકાઉન્ટ બની ગયું. હવે લૉગિન થઈ ગયું છે',loginSuccess:'લૉગિન થયું',logout:'લૉગઆઉટ',logoutDone:'લૉગઆઉટ થયું',loginNote:'પહેલેથી એકાઉન્ટ હોય તો યુઝરનેમ અને પાસવર્ડ નાખો.',createNote:'નવો એકાઉન્ટ બનાવવા માટે યુઝરનેમ અને ઓછામાં ઓછા 6 અક્ષરનો પાસવર્ડ આપો.'},
     en:{appTitle:'Rang Mandir – Mahaprasad Ledger',appSub:'Clear record of donations, bill books, expenses and bhandara items',
       s1:'1. Function details',fnName:'Which function is it?',fnNamePh:'e.g. Rang Jayanti Mahaprasad',fnDate:'When? (date)',fnDay:'Day',auto:'Auto',
       cDon:'Total bill book donation',cExp:'Total expense',cBh:'Bhandara money',cBal:'Balance left in bill book',
@@ -563,9 +577,10 @@ $(function () {
       sumBills:'{n} bills were issued from the bill books.',sumTop:'The highest expense was "{name}": ₹{amt}.',sumKinds:'{n} bhandara / item donation records are entered.',
       days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
       names:['Vegetables','Cooks','Mandap','Water bottles','Utensil washers','Vegetable cutters','Groceries','Gas','Light / sound','Other'],
-      loginTitle:'Login',loginEmail:'Username',loginPassword:'Password',loginSubmit:'Login',createAccount:'Create account',loginFailed:'Incorrect username or password',accountCreated:'Account created and logged in',loginSuccess:'Login successful',logoutDone:'Logged out'}
+      loginTitle:'User login',loginUsername:'Username',loginPassword:'Password',loginSubmit:'Login',loginTab:'Login',createTab:'Create account',createAccount:'Create account',loginFailed:'Incorrect username or password',accountCreated:'Account created and logged in',loginSuccess:'Login successful',logout:'Logout',logoutDone:'Logged out',loginNote:'Enter your existing username and password.',createNote:'Choose a username and a password with at least 6 characters.'}
   };
   var lang = 'hi';
+  var loginMode = 'login';
   try { lang = localStorage.getItem(LKEY) || 'hi'; } catch (e) {}
   if (!T[lang]) lang = 'hi';
 
@@ -596,6 +611,7 @@ $(function () {
     document.documentElement.lang = lang;
     document.title = t('appTitle');
     $('[data-i18n]').each(function(){ $(this).text(t($(this).data('i18n'))); });
+    if (typeof loginMode !== 'undefined') setLoginMode(loginMode);
     $('.k-type option[value="item"]').text(t('typeItem'));
     $('.k-type option[value="money"]').text(t('typeMoney'));
     $('.k-method option[value="cash"]').text(t('cash'));
@@ -962,39 +978,52 @@ $(function () {
 
   function authEmail(value){
     value = String(value || '').trim();
+    if (!value) return '';
     return value.includes('@') ? value : value + '@rangmandir.local';
   }
 
+  function setLoginMode(mode){
+    loginMode = mode;
+    var creating = mode === 'create';
+    $('#loginModeBtn').toggleClass('active', !creating).attr('aria-selected', creating ? 'false' : 'true');
+    $('#createModeBtn').toggleClass('active', creating).attr('aria-selected', creating ? 'true' : 'false');
+    $('#loginModeNote').text(t(creating ? 'createNote' : 'loginNote'));
+    $('#loginSubmit').text(t(creating ? 'createAccount' : 'loginSubmit'));
+  }
+
+  $('#loginModeBtn').on('click', function(){ setLoginMode('login'); });
+  $('#createModeBtn').on('click', function(){ setLoginMode('create'); });
+
   $('#loginForm').on('submit', async function(e){
     e.preventDefault();
-    var email = authEmail($('#loginEmail').val());
+    var username = String($('#loginEmail').val() || '').trim();
+    var email = authEmail(username);
     var password = $('#loginPassword').val();
-    try {
-      await signInWithEmailAndPassword(firebaseAuth, email, password);
-      showToast(t('loginSuccess'), 'success');
-    } catch (error) {
-      console.error("Login failed:", error);
-      showToast(t('loginFailed'), 'error');
+    if (!username || username.length < 3) {
+      showToast(lang === 'hi' ? 'यूज़रनेम कम से कम 3 अक्षर का दें' : (lang === 'gu' ? 'યુઝરનેમ ઓછામાં ઓછું 3 અક્ષરનો આપો' : 'Username must be at least 3 characters'), 'error');
+      return;
     }
-  });
-
-  $('#createAccountBtn').on('click', async function(){
-    var email = authEmail($('#loginEmail').val());
-    var password = $('#loginPassword').val();
-    if (!email || password.length < 6) {
+    if (password.length < 6) {
       showToast(lang === 'hi' ? 'पासवर्ड कम से कम 6 अक्षर का रखें' : (lang === 'gu' ? 'પાસવર્ડ ઓછામાં ઓછો 6 અક્ષરનો રાખો' : 'Password must be at least 6 characters'), 'error');
       return;
     }
     try {
-      await createUserWithEmailAndPassword(firebaseAuth, email, password);
-      showToast(t('accountCreated'), 'success');
+      if (loginMode === 'create') {
+        await createUserWithEmailAndPassword(firebaseAuth, email, password);
+        showToast(t('accountCreated'), 'success');
+      } else {
+        await signInWithEmailAndPassword(firebaseAuth, email, password);
+        showToast(t('loginSuccess'), 'success');
+      }
     } catch (error) {
-      console.error("Account creation failed:", error);
-      showToast(error.message || t('loginFailed'), 'error');
+      console.error(loginMode === 'create' ? "Account creation failed:" : "Login failed:", error);
+      showToast(loginMode === 'create' ? (error.message || t('accountCreated')) : t('loginFailed'), 'error');
     }
   });
 
   $('#logoutBtn').on('click', async function(){
+    var confirmText = lang === 'hi' ? 'लॉगआउट करना है?' : (lang === 'gu' ? 'લૉગઆઉટ કરવું છે?' : 'Do you want to logout?');
+    if (!confirm(confirmText)) return;
     try {
       await signOut(firebaseAuth);
       curId = null;
@@ -1005,6 +1034,8 @@ $(function () {
       showToast(error.message, 'error');
     }
   });
+
+  setLoginMode('login');
 
   if (!firebaseAuth || !firestoreDb) {
     showToast("Firebase is unavailable. Check initialization.", "error");
@@ -1021,6 +1052,10 @@ $(function () {
       }
       $('#loginOverlay').removeClass('on');
       $('#logoutBtn').removeClass('d-none');
+      var displayName = String(user.email || '').split('@')[0] || t('loginUsername');
+      $('#loggedUser').text(displayName + ' · ' + t('logout'));
+      $('#logoutBtn').attr('title', t('logout'));
+      $('#loginEmail,#loginPassword').val('');
       dbAll(function(all){ if (all.length) { curId = all[0].id; render(all[0]); } else render(null); refreshList(); });
     });
   }
