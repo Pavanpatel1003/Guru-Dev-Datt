@@ -885,98 +885,6 @@ $(function () {
   function esc(v){ return String(v == null ? '' : v).replace(/"/g, '&quot;'); }
   function num(v){ return parseFloat(v) || 0; }
   function money(n){ return n.toLocaleString('en-IN'); }
-  var transliterationState = new WeakMap();
-  var gujaratiWords = {
-    kathol:'કઠોળ', namaste:'નમસ્તે', pani:'પાણી', gujarati:'ગુજરાતી',
-    gujarat:'ગુજરાત', guru:'ગુરુ', datt:'દત્ત', mandir:'મંદિર',
-    namaskar:'નમસ્કાર', dhanyavad:'ધન્યવાદ', aabhar:'આભાર',
-    chhe:'છે', che:'છે', shu:'શું', kem:'કેમ', maja:'મજા',
-    mahaprasad:'મહાપ્રસાદ', chokha:'ચોખા', dal:'દાળ', khand:'ખાંડ',
-    tel:'તેલ', shak:'શાક', sabji:'શાકભાજી'
-  };
-  var gujaratiVowels = {
-    a:['અ',''], aa:['આ','ા'], i:['ઇ','િ'], ee:['ઈ','ી'], ii:['ઈ','ી'],
-    u:['ઉ','ુ'], oo:['ઊ','ૂ'], uu:['ઊ','ૂ'], e:['એ','ે'],
-    ai:['ઐ','ૈ'], o:['ઓ','ો'], au:['ઔ','ૌ'], ri:['ઋ','ૃ']
-  };
-  var gujaratiConsonants = {
-    kh:'ખ', gh:'ઘ', chh:'છ', ch:'ચ', jh:'ઝ', th:'થ',
-    dh:'ધ', ph:'ફ', bh:'ભ', sh:'શ', ng:'ઙ',
-    ny:'ઞ', k:'ક', g:'ગ', j:'જ', t:'ત',
-    d:'દ', n:'ન', p:'પ', b:'બ', m:'મ', y:'ય', r:'ર', l:'લ',
-    v:'વ', w:'વ', s:'સ', h:'હ', f:'ફ', q:'ક', x:'ક્ષ'
-  };
-  var gujaratiVowelKeys = Object.keys(gujaratiVowels).sort(function(a, b){ return b.length - a.length; });
-  var gujaratiConsonantKeys = Object.keys(gujaratiConsonants).sort(function(a, b){ return b.length - a.length; });
-  function matchRomanKey(text, offset, keys){
-    for (var i = 0; i < keys.length; i++) {
-      if (text.substr(offset, keys[i].length).toLowerCase() === keys[i].toLowerCase()) return keys[i];
-    }
-    return '';
-  }
-  function transliterateGujaratiWord(word){
-    var lower = word.toLowerCase();
-    if (gujaratiWords[lower]) return gujaratiWords[lower];
-    var result = '', offset = 0;
-    while (offset < lower.length) {
-      var consonantKey = matchRomanKey(lower, offset, gujaratiConsonantKeys);
-      if (consonantKey) {
-        result += gujaratiConsonants[consonantKey];
-        offset += consonantKey.length;
-        var vowelKey = matchRomanKey(lower, offset, gujaratiVowelKeys);
-        if (vowelKey) {
-          result += gujaratiVowels[vowelKey][1];
-          offset += vowelKey.length;
-        } else if (matchRomanKey(lower, offset, gujaratiConsonantKeys)) {
-          result += '્';
-        }
-        continue;
-      }
-      var independentVowel = matchRomanKey(lower, offset, gujaratiVowelKeys);
-      if (independentVowel) {
-        result += gujaratiVowels[independentVowel][0];
-        offset += independentVowel.length;
-      } else {
-        result += lower.charAt(offset);
-        offset++;
-      }
-    }
-    return result;
-  }
-  function transliterateGujaratiText(text){
-    return text.replace(/[A-Za-z]+/g, transliterateGujaratiWord);
-  }
-  function transliterationRawOffset(raw, renderedOffset){
-    if (renderedOffset >= transliterateGujaratiText(raw).length) return raw.length;
-    var best = 0;
-    for (var i = 1; i <= raw.length; i++) {
-      var length = transliterateGujaratiText(raw.slice(0, i)).length;
-      if (length <= renderedOffset) best = i;
-    }
-    return best;
-  }
-  function transliterateInput(input){
-    if (lang !== 'gu' || input.disabled || input.readOnly) return;
-    var previous = transliterationState.get(input);
-    var current = input.value;
-    if (!previous) previous = { raw: current, rendered: current };
-    var start = 0;
-    while (start < previous.rendered.length && start < current.length &&
-        previous.rendered.charAt(start) === current.charAt(start)) start++;
-    var suffix = 0;
-    while (suffix < previous.rendered.length - start && suffix < current.length - start &&
-        previous.rendered.charAt(previous.rendered.length - 1 - suffix) === current.charAt(current.length - 1 - suffix)) suffix++;
-    var rawStart = transliterationRawOffset(previous.raw, start);
-    var rawEnd = transliterationRawOffset(previous.raw, previous.rendered.length - suffix);
-    var inserted = current.slice(start, current.length - suffix);
-    var raw = previous.raw.slice(0, rawStart) + inserted + previous.raw.slice(rawEnd);
-    var rawCaret = rawStart + inserted.length;
-    var rendered = transliterateGujaratiText(raw);
-    input.value = rendered;
-    var renderedCaret = transliterateGujaratiText(raw.slice(0, rawCaret)).length;
-    input.setSelectionRange(renderedCaret, renderedCaret);
-    transliterationState.set(input, { raw: raw, rendered: rendered });
-  }
   function renumber(tb){ $(tb).find('tbody tr').each(function(i){ $(this).find('.sn').text(i + 1); }); }
   var del = '<td class="no-print"><button class="btn btn-sm btn-outline-danger del" title="Delete" aria-label="Delete"><i class="fa-solid fa-xmark"></i></button></td>';
 
@@ -1725,23 +1633,12 @@ $(function () {
     $(this).val(to12Hour($(this).val()));
   });
   $('#lightbox').on('click', function(e){ if (e.target.tagName !== 'IMG') $(this).removeClass('on'); });
-  $(document).on('focusin', 'input:not([type]), input[type="text"], textarea', function(){
-    if (!transliterationState.has(this)) {
-      transliterationState.set(this, { raw: this.value, rendered: this.value });
-    }
-  });
-  $(document).on('input', 'input:not([type]), input[type="text"], textarea', function(e){
-    if (this.id === 'loginEmail' || this.id === 'loginPassword' ||
-        $(this).is('.e-paid-time, .k-time') || (e.originalEvent && e.originalEvent.isComposing)) return;
-    transliterateInput(this);
-  });
   $(document).on('input', 'input:not(.ph-file), select:not(#ledgerSel):not(#langSel)', function(){
     if (this.id === 'fnDate') dayFromDate(); calc(); });
   $(document).on('change', 'input:not(.ph-file), select:not(#ledgerSel):not(#langSel)', function(){
     if (this.id === 'fnDate') dayFromDate(); calc(); });
   $('#langSel').on('change', function(){
-    lang = $(this).val(); transliterationState = new WeakMap();
-    try { localStorage.setItem(LKEY, lang); } catch (e) {} applyLang(); });
+    lang = $(this).val(); try { localStorage.setItem(LKEY, lang); } catch (e) {} applyLang(); });
   $('#ledgerSel').on('change', function(){
     var id = $(this).val();
     if (!id) { curId = null; render(null); refreshList(); return; }
