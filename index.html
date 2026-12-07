@@ -372,15 +372,6 @@
   .report-track{height:16px;overflow:hidden;border-radius:20px;background:#f0ece6}
   .report-track span{display:block;width:0;height:100%;border-radius:inherit;transition:width .25s ease}
   #reportIncomeBar{background:#25a273}#reportExpenseBar{background:#d94c43}
-  .sheet-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
-  .sheet-toolbar-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
-  .sheet-toolbar-actions .btn{min-height:40px}
-  .sheet-status{color:#7b7069;font-size:.88rem}
-  .sheet-grid{min-width:760px}
-  .sheet-grid th:first-child,.sheet-grid td:first-child{width:62px;text-align:center}
-  .sheet-grid th:last-child,.sheet-grid td:last-child{width:66px;text-align:center}
-  .sheet-grid .sheet-cell{min-width:125px;min-height:38px;padding:.4rem .55rem}
-  .sheet-grid .sheet-row-num{font-weight:700;color:var(--maroon)}
   .foot{padding-bottom:.4rem}
   .sidebar-backdrop{display:none}
   @media(max-width:991.98px){
@@ -420,8 +411,6 @@
     .report-grid{grid-template-columns:1fr}
     .report-row{grid-template-columns:minmax(95px,.55fr) minmax(70px,1fr) auto;gap:.55rem}
     .report-row-value{min-width:74px}
-    .sheet-toolbar-actions{width:100%}
-    .sheet-toolbar-actions .btn{flex:1 1 45%}
   }
   @media(max-width:420px){
     .today-pill{max-width:none;overflow:hidden;text-overflow:ellipsis}
@@ -463,7 +452,6 @@
     <a href="#view-daily" data-nav><i class="fa-solid fa-calendar-plus"></i><span data-i18n="navDaily"></span></a>
     <a href="#view-expense" data-nav><i class="fa-solid fa-wallet"></i><span data-i18n="navExpense"></span></a>
     <a href="#view-income" data-nav><i class="fa-solid fa-hand-holding-dollar"></i><span data-i18n="navIncome"></span></a>
-    <a href="#view-program-sheet" data-nav><i class="fa-solid fa-file-excel"></i><span data-i18n="navProgramSheet"></span></a>
     <a href="#view-reports" data-nav><i class="fa-solid fa-chart-column"></i><span data-i18n="navReports"></span></a>
     <a href="#view-settings" data-nav><i class="fa-solid fa-gear"></i><span data-i18n="navSettings"></span></a>
   </nav>
@@ -650,35 +638,6 @@
   </section>
   </section>
 
-  <section class="view-panel" id="view-program-sheet">
-    <div class="page-heading">
-      <div>
-        <h2 data-i18n="navProgramSheet"></h2>
-        <p id="programSheetName" data-i18n="sheetLoading"></p>
-        <p class="small" data-i18n="sheetHelp"></p>
-      </div>
-    </div>
-    <section class="sec">
-      <div class="sec-body">
-        <div class="sheet-toolbar mb-3">
-          <div class="sheet-toolbar-actions">
-            <button type="button" class="btn btn-main" id="sheetAddRow"><i class="fa-solid fa-plus action-icon"></i><span data-i18n="sheetAddRow"></span></button>
-            <button type="button" class="btn btn-outline-secondary" id="sheetImportButton"><i class="fa-solid fa-file-arrow-up action-icon"></i><span data-i18n="sheetImport"></span></button>
-            <button type="button" class="btn btn-outline-secondary" id="sheetExportButton"><i class="fa-solid fa-download action-icon"></i><span data-i18n="sheetExport"></span></button>
-            <input id="sheetImportFile" type="file" accept=".xlsx,.xls" class="d-none">
-          </div>
-          <span id="sheetStatus" class="sheet-status" role="status" aria-live="polite"></span>
-        </div>
-        <div class="table-responsive">
-          <table class="table table-bordered align-middle sheet-grid" id="programSheetTable">
-            <thead id="programSheetHead"></thead>
-            <tbody id="programSheetBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </section>
-
   <!-- summary -->
   <section class="view-panel" id="view-reports">
   <div class="page-heading">
@@ -744,7 +703,6 @@
 </div>
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -825,8 +783,7 @@ $(function () {
       names:['सब्जी','रसोई बनाने वाले','मंडप','पानी की बोतल','बर्तन मांजने वाले','सब्जी काटने वाले','किराना','गैस','लाइट / साउंड','अन्य'],
       loginTitle:'यूज़र लॉगिन',createTitle:'नया अकाउंट बनाएँ',loginSubtitle:'रंग मंदिर हिसाब में सुरक्षित रूप से प्रवेश करें।',loginUsername:'यूज़रनेम',usernameHelp:'यही यूज़रनेम और पासवर्ड अपने सभी डिवाइस पर इस्तेमाल करें।',loginPassword:'पासवर्ड',loginSubmit:'लॉगिन करें',createAccount:'अकाउंट बनाएँ',loginBusy:'जाँच हो रही है...',createBusy:'अकाउंट बनाया जा रहा है...',loginTab:'लॉगिन',createTab:'नया अकाउंट',loginFailed:'यूज़रनेम या पासवर्ड गलत है। दोबारा जाँचें।',accountCreated:'अकाउंट सफलतापूर्वक बन गया है। अब आप लॉगिन हैं और अपना हिसाब इस्तेमाल कर सकते हैं।',loginSuccess:'लॉगिन सफल रहा।',logout:'लॉगआउट',logoutDone:'लॉगआउट हो गया',loginNote:'पहले से अकाउंट है? यूज़रनेम और पासवर्ड डालकर लॉगिन करें।',createNote:'पहली बार हैं? नया यूज़रनेम और कम से कम 6 अक्षरों का पासवर्ड देकर अकाउंट बनाएँ।',usernameExists:'यह यूज़रनेम पहले से मौजूद है। लॉगिन टैब से प्रवेश करें।',weakPassword:'पासवर्ड कम से कम 6 अक्षरों का होना चाहिए।',authUnavailable:'Firebase में Email/Password sign-in enable करें।',networkError:'इंटरनेट कनेक्शन जाँचकर फिर कोशिश करें।'},
     gu:{appTitle:'રંગ મંદિર',appSub:'દાન, બિલ બુક, ખર્ચ અને ભંડારા સામાનનો સ્પષ્ટ રેકોર્ડ',
-      navDashboard:'ડેશબોર્ડ',navDaily:'રોજનો હિસાબ',navExpense:'ખર્ચની વિગત',navIncome:'આવકની વિગત',navProgramSheet:'કાર્યક્રમ એક્સેલ',navReports:'રિપોર્ટ',navSettings:'સેટિંગ્સ',today:'આજે',downloadAll:'બધો ડેટા ડાઉનલોડ કરો',signedInAs:'લૉગિન યુઝર',
-      sheetLoading:'Excel ફાઇલ લોડ થઈ રહી છે...',sheetLoadFailed:'Excel લોડ થઈ શકી નથી. ફાઇલ અપલોડ કરીને ફરી પ્રયાસ કરો.',sheetSaving:'Excel ડેટા સેવ થઈ રહ્યો છે...',sheetHelp:'Excelમાં કરેલા નવા ફેરફારો અપલોડ કરો. વેબસાઇટના ફેરફારો મુખ્ય Save બટનથી સેવ કરો, પછી Excel ડાઉનલોડ કરો.',sheetAddRow:'નવી લાઇન',sheetImport:'Excel અપડેટ કરો',sheetExport:'Excel ડાઉનલોડ',sheetRow:'લાઇન',sheetAction:'ક્રિયા',sheetDeleteRow:'આ લાઇન કાઢી નાખો',sheetReplaceConfirm:'આ Excel વેબસાઇટના હાલના ડેટાને બદલી દેશે. આગળ વધવું છે?',sheetSaved:'Excel ડેટા સેવ થયો.',sheetUnsaved:'ફેરફારો હજુ સેવ થયા નથી.',sheetImportFailed:'Excel ફાઇલ વાંચી શકાઈ નથી.',
+      navDashboard:'ડેશબોર્ડ',navDaily:'રોજનો હિસાબ',navExpense:'ખર્ચની વિગત',navIncome:'આવકની વિગત',navReports:'રિપોર્ટ',navSettings:'સેટિંગ્સ',today:'આજે',downloadAll:'બધો ડેટા ડાઉનલોડ કરો',signedInAs:'લૉગિન યુઝર',
       reportCompare:'દાન સામે ખર્ચ',reportIncome:'દાન (આવક)',reportExpense:'ખર્ચ',reportCurrent:'આ હિસાબનો સારાંશ',
       s1:'1. કાર્યક્રમની માહિતી',fnName:'કયો કાર્યક્રમ છે?',fnNamePh:'જેમ કે: રંગ જયંતી મહાપ્રસાદ',fnDate:'ક્યારે થયો? (તારીખ)',fnDay:'વાર',auto:'આપોઆપ',
       cDon:'બિલ બુકનું કુલ દાન',cExp:'કુલ ખર્ચ',cBh:'ભંડારાના પૈસા',cBal:'બિલ બુકમાં બચેલું બેલેન્સ',
@@ -850,8 +807,7 @@ $(function () {
       names:['શાકભાજી','રસોઈ બનાવનાર','મંડપ','પાણીની બોટલ','વાસણ માંજનાર','શાક કાપનાર','કરિયાણું','ગેસ','લાઇટ / સાઉન્ડ','અન્ય'],
       loginTitle:'યુઝર લૉગિન',createTitle:'નવો એકાઉન્ટ બનાવો',loginSubtitle:'રંગ મંદિર હિસાબમાં સુરક્ષિત રીતે પ્રવેશ કરો.',loginUsername:'યુઝરનેમ',usernameHelp:'તમારા બધા ડિવાઇસ પર આ જ યુઝરનેમ અને પાસવર્ડ વાપરો.',loginPassword:'પાસવર્ડ',loginSubmit:'લૉગિન કરો',createAccount:'એકાઉન્ટ બનાવો',loginBusy:'ચકાસી રહ્યા છીએ...',createBusy:'એકાઉન્ટ બની રહ્યું છે...',loginTab:'લૉગિન',createTab:'નવો એકાઉન્ટ',loginFailed:'યુઝરનેમ અથવા પાસવર્ડ ખોટો છે. ફરી તપાસો.',accountCreated:'એકાઉન્ટ સફળતાપૂર્વક બન્યું. હવે તમે લૉગિન છો.',loginSuccess:'લૉગિન સફળ થયું.',logout:'લૉગઆઉટ',logoutDone:'લૉગઆઉટ થયું',loginNote:'પહેલેથી એકાઉન્ટ છે? યુઝરનેમ અને પાસવર્ડથી લૉગિન કરો.',createNote:'પહેલી વાર છો? નવું યુઝરનેમ અને ઓછામાં ઓછા 6 અક્ષરનો પાસવર્ડ આપીને એકાઉન્ટ બનાવો.',usernameExists:'આ યુઝરનેમ પહેલેથી છે. લૉગિન ટૅબ પસંદ કરો.',weakPassword:'પાસવર્ડ ઓછામાં ઓછો 6 અક્ષરનો હોવો જોઈએ.',authUnavailable:'Firebase માં Email/Password sign-in ચાલુ કરો.',networkError:'ઇન્ટરનેટ તપાસીને ફરી પ્રયાસ કરો.'},
     en:{appTitle:'Rang Mandir',appSub:'Clear record of donations, bill books, expenses and bhandara items',
-      navDashboard:'Dashboard',navDaily:'Daily entries',navExpense:'Expense details',navIncome:'Income details',navProgramSheet:'Program Excel',navReports:'Reports',navSettings:'Settings',today:'Today',downloadAll:'Download all data',signedInAs:'Logged in as',
-      sheetLoading:'Loading Excel workbook...',sheetLoadFailed:'Could not load Excel. Upload a workbook and try again.',sheetSaving:'Saving Excel data...',sheetHelp:'Upload changes made in Excel to update the website. Save website edits with the main Save button, then download the workbook.',sheetAddRow:'Add row',sheetImport:'Replace from Excel',sheetExport:'Download Excel',sheetRow:'Row',sheetAction:'Action',sheetDeleteRow:'Delete this row',sheetReplaceConfirm:'This will replace the current website data with this Excel workbook. Continue?',sheetSaved:'Excel data saved.',sheetUnsaved:'Changes are not saved yet.',sheetImportFailed:'Could not read the Excel workbook.',
+      navDashboard:'Dashboard',navDaily:'Daily entries',navExpense:'Expense details',navIncome:'Income details',navReports:'Reports',navSettings:'Settings',today:'Today',downloadAll:'Download all data',signedInAs:'Logged in as',
       reportCompare:'Donations vs expenses',reportIncome:'Donations (income)',reportExpense:'Expenses',reportCurrent:'Current ledger summary',
       s1:'1. Function details',fnName:'Which function is it?',fnNamePh:'e.g. Rang Jayanti Mahaprasad',fnDate:'When? (date)',fnDay:'Day',auto:'Auto',
       cDon:'Total bill book donation',cExp:'Total expense',cBh:'Bhandara money',cBal:'Balance left in bill book',
@@ -928,7 +884,6 @@ $(function () {
     $('[data-ph]').each(function(){ $(this).attr('placeholder', t($(this).data('ph')) + ($(this).data('ph-s') || '')); });
     $('#expNames').html(T[lang].names.map(function(n){ return '<option value="'+esc(n)+'">'; }).join(''));
     $('#langSel').val(lang);
-    if (programSheet && programSheet.loaded) renderProgramSheet();
     $('.rt').each(function(){
       var keys = $(this).find('thead th').map(function(){ return $(this).data('i18n') || ''; }).get();
       $(this).find('tbody tr').each(function(){
@@ -1110,271 +1065,17 @@ $(function () {
 
   /* ---- Cloud Firestore: ledgers collection ---- */
   var curId = null, loading = false;
-  var programSheet = {id:'', ownerId:'', name:'', rows:[], startRow:0, startColumn:0, columnCount:0, loaded:false, dirty:false};
-  var programSheetLoading = false, programSheetLoadingOwner = '';
-  function sheetColumnName(index){
-    var name = '';
-    for (var n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) {
-      name = String.fromCharCode(65 + (n - 1) % 26) + name;
-    }
-    return name;
-  }
-  function setProgramSheetMessage(key){
-    $('#programSheetName').attr('data-i18n', key).text(t(key));
-  }
-  function setProgramSheetDirty(){
-    programSheet.dirty = true;
-    $('#sheetStatus').text(t('sheetUnsaved'));
-  }
-  function parseProgramWorkbook(workbook){
-    if (!workbook.SheetNames || !workbook.SheetNames.length) throw new Error('The workbook contains no sheets.');
-    var name = workbook.SheetNames[0];
-    var sheet = workbook.Sheets[name];
-    var range = window.XLSX.utils.decode_range(sheet['!ref'] || 'A1:A1');
-    var rows = [];
-    for (var r = range.s.r; r <= range.e.r; r++) {
-      var row = [];
-      for (var c = range.s.c; c <= range.e.c; c++) {
-        var cell = sheet[window.XLSX.utils.encode_cell({r:r, c:c})];
-        var hasValue = cell && typeof cell.v !== 'undefined';
-        row.push({
-          value: hasValue ? String(window.XLSX.utils.format_cell(cell)) : '',
-          formula: cell && cell.f ? String(cell.f) : '',
-          type: cell && cell.t ? String(cell.t) : 's',
-          format: cell && cell.z ? String(cell.z) : '',
-          raw: hasValue ? cell.v : null
-        });
-      }
-      rows.push(row);
-    }
-    return {name:name, rows:rows, startRow:range.s.r, startColumn:range.s.c, columnCount:range.e.c - range.s.c + 1};
-  }
-  async function programSheetFromBuffer(buffer){
-    if (!window.XLSX) throw new Error('Excel reader did not load. Check the internet connection and reload.');
-    return parseProgramWorkbook(window.XLSX.read(buffer, {type:'array', cellFormula:true, cellNF:true}));
-  }
-  async function writeProgramSheet(ownerId){
-    if (!firestoreDb || !firebaseUser || firebaseUser.uid !== ownerId || !programSheet.loaded || programSheet.ownerId !== ownerId) {
-      throw new Error('Sign in before saving the program workbook.');
-    }
-    var id = 'program-sheet-' + ownerId;
-    await setDoc(doc(firestoreDb, 'ledgers', id), {
-      id:id,
-      ownerId:ownerId,
-      recordType:'program-sheet',
-      sheetName:programSheet.name,
-      rows:programSheet.rows,
-      startRow:programSheet.startRow,
-      startColumn:programSheet.startColumn,
-      columnCount:programSheet.columnCount,
-      updated:Date.now(),
-      updatedAt:serverTimestamp()
-    }, {merge:true});
-    programSheet.id = id;
-  }
-  function renderProgramSheet(){
-    var head = $('<tr></tr>');
-    head.append($('<th></th>').text(t('sheetRow')));
-    for (var c = 0; c < programSheet.columnCount; c++) {
-      head.append($('<th></th>').text(sheetColumnName(programSheet.startColumn + c)));
-    }
-    head.append($('<th class="no-print"></th>').text(t('sheetAction')));
-    $('#programSheetHead').empty().append(head);
-
-    var body = $('#programSheetBody').empty();
-    programSheet.rows.forEach(function(row, rowIndex){
-      var tr = $('<tr></tr>');
-      tr.append($('<td class="sheet-row-num"></td>').text(programSheet.startRow + rowIndex + 1));
-      for (var colIndex = 0; colIndex < programSheet.columnCount; colIndex++) {
-        var cell = row[colIndex] || {value:'', formula:'', type:'s', format:'', raw:null};
-        var input = $('<input type="text" class="form-control sheet-cell">')
-          .attr('data-row', rowIndex).attr('data-col', colIndex).val(cell.value == null ? '' : cell.value);
-        if (cell.formula) input.attr('title', '=' + cell.formula);
-        tr.append($('<td></td>').append(input));
-      }
-      var remove = $('<button type="button" class="btn btn-sm btn-outline-danger sheet-delete-row"></button>')
-        .attr('title', t('sheetDeleteRow')).attr('aria-label', t('sheetDeleteRow'))
-        .append('<i class="fa-solid fa-trash-can" aria-hidden="true"></i>').data('row', rowIndex);
-      tr.append($('<td class="no-print"></td>').append(remove));
-      body.append(tr);
-    });
-    $('#programSheetName').removeAttr('data-i18n').text(programSheet.name);
-    $('#sheetStatus').text(programSheet.dirty ? t('sheetUnsaved') : '');
-  }
-  function normalizeProgramSheet(record){
-    if (!record || !Array.isArray(record.rows)) throw new Error('Saved workbook data is invalid.');
-    var count = Math.max(1, Number(record.columnCount) || 1);
-    var rows = record.rows.map(function(row){
-      if (!Array.isArray(row)) throw new Error('Saved workbook rows are invalid.');
-      var cells = [];
-      for (var i = 0; i < count; i++) {
-        var cell = row[i];
-        if (cell && typeof cell === 'object' && Object.prototype.hasOwnProperty.call(cell, 'value')) {
-          cells.push({
-            value:cell.value == null ? '' : String(cell.value),
-            formula:typeof cell.formula === 'string' ? cell.formula : '',
-            type:typeof cell.type === 'string' ? cell.type : 's',
-            format:typeof cell.format === 'string' ? cell.format : '',
-            raw:typeof cell.raw === 'undefined' ? null : cell.raw
-          });
-        } else {
-          var value = cell == null ? '' : String(cell);
-          cells.push({value:value, formula:'', type:'s', format:'', raw:value});
-        }
-      }
-      return cells;
-    });
-    return {
-      id:record.id || '',
-      ownerId:record.ownerId || '',
-      name:record.sheetName || 'Program',
-      rows:rows,
-      startRow:Number(record.startRow) || 0,
-      startColumn:Number(record.startColumn) || 0,
-      columnCount:count,
-      loaded:true,
-      dirty:false
-    };
-  }
-  async function loadProgramSheet(){
-    if (!firestoreDb || !firebaseUser) return;
-    var ownerId = firebaseUser.uid;
-    if (programSheet.loaded && programSheet.ownerId === ownerId) return;
-    if (programSheetLoading && programSheetLoadingOwner === ownerId) return;
-    programSheetLoading = true;
-    programSheetLoadingOwner = ownerId;
-    programSheet = {id:'', ownerId:ownerId, name:'', rows:[], startRow:0, startColumn:0, columnCount:0, loaded:false, dirty:false};
-    $('#programSheetHead,#programSheetBody').empty();
-    setProgramSheetMessage('sheetLoading');
-    $('#sheetStatus').text('');
-    try {
-      var q = query(collection(firestoreDb, 'ledgers'), where('ownerId', '==', ownerId));
-      var snapshot = await getDocs(q), saved = null;
-      snapshot.forEach(function(record){
-        var value = record.data();
-        if (!saved && value.recordType === 'program-sheet') saved = value;
-      });
-      if (!firebaseUser || firebaseUser.uid !== ownerId) return;
-      if (saved) {
-        programSheet = normalizeProgramSheet(saved);
-      } else {
-        var response = await fetch(new URL('Mandir_Program.xlsx', window.location.href), {cache:'no-store'});
-        if (!response.ok) throw new Error('Workbook file could not be found on the website.');
-        var imported = await programSheetFromBuffer(await response.arrayBuffer());
-        if (!firebaseUser || firebaseUser.uid !== ownerId) return;
-        programSheet = Object.assign(imported, {
-          id:'program-sheet-' + ownerId,
-          ownerId:ownerId,
-          loaded:true,
-          dirty:false
-        });
-        await writeProgramSheet(ownerId);
-      }
-      renderProgramSheet();
-    } catch (error) {
-      console.error('Program workbook load failed:', error);
-      if (firebaseUser && firebaseUser.uid === ownerId) {
-        setProgramSheetMessage('sheetLoadFailed');
-        showToast(t('sheetLoadFailed'), 'error');
-      }
-    } finally {
-      if (programSheetLoadingOwner === ownerId) {
-        programSheetLoading = false;
-        programSheetLoadingOwner = '';
-      }
-    }
-  }
-  function programWorksheet(){
-    if (!window.XLSX || !programSheet.loaded) throw new Error('The workbook is not ready to export.');
-    var worksheet = {};
-    programSheet.rows.forEach(function(row, rowIndex){
-      row.forEach(function(cell, colIndex){
-        var address = window.XLSX.utils.encode_cell({
-          r:programSheet.startRow + rowIndex,
-          c:programSheet.startColumn + colIndex
-        });
-        if (cell.formula) {
-          worksheet[address] = {t:cell.type || 'n', f:cell.formula};
-          if (cell.raw != null) worksheet[address].v = cell.raw;
-          if (cell.format) worksheet[address].z = cell.format;
-        } else if (cell.type === 'n' && typeof cell.raw === 'number' && Number.isFinite(cell.raw)) {
-          worksheet[address] = {t:'n', v:cell.raw};
-          if (cell.format) worksheet[address].z = cell.format;
-        } else {
-          worksheet[address] = {t:'s', v:cell.value};
-        }
-      });
-    });
-    var endRow = Math.max(programSheet.startRow, programSheet.startRow + programSheet.rows.length - 1);
-    var endColumn = programSheet.startColumn + programSheet.columnCount - 1;
-    worksheet['!ref'] = window.XLSX.utils.encode_range({
-      s:{r:programSheet.startRow, c:programSheet.startColumn},
-      e:{r:endRow, c:endColumn}
-    });
-    return worksheet;
-  }
-  function exportProgramSheet(){
-    var workbook = window.XLSX.utils.book_new();
-    workbook.Workbook = workbook.Workbook || {};
-    workbook.Workbook.CalcPr = {fullCalcOnLoad:true, forceFullCalc:true};
-    window.XLSX.utils.book_append_sheet(workbook, programWorksheet(), programSheet.name || 'Program');
-    window.XLSX.writeFile(workbook, 'Mandir_Program.xlsx');
-  }
   function exportAllData(){
-    if (!window.XLSX) throw new Error('Excel export did not load. Check the internet connection and reload.');
     calc();
-    var data = collect(), workbook = window.XLSX.utils.book_new();
-    var donation = num($('#donation').val()), expenses = 0, bhandara = 0, billCount = 0;
-    data.exp.forEach(function(row){ expenses += num(row.amt); });
-    data.kind.forEach(function(row){ if (row.type === 'money') bhandara += num(row.qty); });
-    data.bills.forEach(function(row){
-      if (row.from !== '' && row.to !== '' && num(row.to) >= num(row.from)) billCount += num(row.to) - num(row.from) + 1;
-    });
-    var fromBhandara = Math.min(expenses, bhandara);
-    var summary = [
-      ['Field', 'Value'],
-      ['Function', data.fn.name || t('fnDefault')],
-      ['Date', data.fn.date || ''],
-      ['Total donation (₹)', donation],
-      ['Total expenses (₹)', expenses],
-      ['Bhandara money (₹)', bhandara],
-      ['Bill book balance (₹)', donation - (expenses - fromBhandara)],
-      ['Total bills issued', billCount]
-    ];
-    window.XLSX.utils.book_append_sheet(workbook, window.XLSX.utils.aoa_to_sheet(summary), 'Summary');
-
-    var donations = [['Denomination (₹)', 'Count', 'Amount (₹)']];
-    Object.keys(data.donationCounts).sort(function(a, b){ return Number(b) - Number(a); }).forEach(function(denomination){
-      var count = num(data.donationCounts[denomination]);
-      donations.push([Number(denomination), count, Number(denomination) * count]);
-    });
-    donations.push(['Other / digital / previous amount', '', num(data.donationOther)]);
-    donations.push(['Total donation', '', donation]);
-    window.XLSX.utils.book_append_sheet(workbook, window.XLSX.utils.aoa_to_sheet(donations), 'Donations');
-
-    var bills = [['Bill book number', 'Bill number from', 'Bill number to', 'Bill count']];
-    data.bills.forEach(function(row){
-      var count = row.from !== '' && row.to !== '' && num(row.to) >= num(row.from) ? num(row.to) - num(row.from) + 1 : 0;
-      bills.push([row.book, row.from, row.to, count]);
-    });
-    window.XLSX.utils.book_append_sheet(workbook, window.XLSX.utils.aoa_to_sheet(bills), 'Bills');
-
-    var expenseRows = [['Expense', 'Amount (₹)', 'Paid (₹)', 'Pending (₹)', 'Payment date', 'Payment time', 'Note', 'Photo count']];
-    data.exp.forEach(function(row){
-      var amount = num(row.amt), paid = row.paid === '' ? amount : num(row.paid);
-      expenseRows.push([row.name, amount, paid, Math.max(amount - paid, 0), row.paidDate, row.paidTime, row.note, row.imgs.length]);
-    });
-    window.XLSX.utils.book_append_sheet(workbook, window.XLSX.utils.aoa_to_sheet(expenseRows), 'Expenses');
-
-    var kindRows = [['Donor', 'Item', 'Type', 'Quantity / amount', 'Donation date', 'Donation time', 'Payment method', 'Photo count']];
-    data.kind.forEach(function(row){
-      kindRows.push([row.name, row.item, row.type, row.qty, row.date, row.time, row.method, row.imgs.length]);
-    });
-    window.XLSX.utils.book_append_sheet(workbook, window.XLSX.utils.aoa_to_sheet(kindRows), 'Goods donations');
-    if (programSheet.loaded) {
-      window.XLSX.utils.book_append_sheet(workbook, programWorksheet(), 'Program data');
-    }
-    window.XLSX.writeFile(workbook, 'Mandir_All_Data.xlsx');
+    var blob = new Blob([JSON.stringify(collect(), null, 2)], {type:'application/json'});
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'Mandir_All_Data.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
   }
 
   async function dbAll(cb){
@@ -1494,15 +1195,6 @@ $(function () {
       await dbPut(l);
       uploadedPhotoRefs = [];
       showUploadedPhotos(l, originalImages);
-      if (programSheet.dirty) {
-        var ownerId = firebaseUser && firebaseUser.uid;
-        if (!ownerId || !programSheet.loaded || programSheet.ownerId !== ownerId) {
-          throw new Error(t('sheetLoadFailed'));
-        }
-        await writeProgramSheet(ownerId);
-        programSheet.dirty = false;
-        renderProgramSheet();
-      }
       refreshList();
       showToast(t('saved'), 'success');
     } catch (error) {
@@ -1554,80 +1246,6 @@ $(function () {
   $('#addBill').on('click', function(){ addBill(); applyLang(); });
   $('#addExp').on('click', function(){ addExp(); applyLang(); });
   $('#addKind').on('click', function(){ addKind(); applyLang(); });
-  $('#sheetAddRow').on('click', function(){
-    if (!programSheet.loaded) return;
-    var row = [];
-    for (var c = 0; c < programSheet.columnCount; c++) row.push({value:'', formula:'', type:'s', format:'', raw:''});
-    programSheet.rows.push(row);
-    setProgramSheetDirty();
-    renderProgramSheet();
-    var lastRow = $('#programSheetBody tr:last')[0];
-    if (lastRow) lastRow.scrollIntoView({block:'nearest'});
-  });
-  $(document).on('input', '.sheet-cell', function(){
-    var rowIndex = Number($(this).attr('data-row'));
-    var colIndex = Number($(this).attr('data-col'));
-    var value = this.value;
-    var cell = programSheet.rows[rowIndex] && programSheet.rows[rowIndex][colIndex];
-    if (!cell) return;
-    cell.value = value;
-    cell.formula = '';
-    if (value.trim() !== '' && /^-?(?:\d+\.?\d*|\.\d+)$/.test(value)) {
-      cell.type = 'n';
-      cell.format = '';
-      cell.raw = Number(value);
-    } else {
-      cell.type = 's';
-      cell.format = '';
-      cell.raw = value;
-    }
-    setProgramSheetDirty();
-  });
-  $(document).on('click', '.sheet-delete-row', function(){
-    if (!programSheet.loaded) return;
-    programSheet.rows.splice(Number($(this).data('row')), 1);
-    setProgramSheetDirty();
-    renderProgramSheet();
-  });
-  $('#sheetImportButton').on('click', function(){ $('#sheetImportFile').trigger('click'); });
-  $('#sheetImportFile').on('change', async function(){
-    var file = this.files && this.files[0];
-    this.value = '';
-    if (!file) return;
-    var ownerId = firebaseUser && firebaseUser.uid;
-    if (!ownerId) {
-      showToast(t('sheetLoadFailed'), 'error');
-      return;
-    }
-    if (programSheet.loaded && !window.confirm(t('sheetReplaceConfirm'))) return;
-    try {
-      var imported = await programSheetFromBuffer(await file.arrayBuffer());
-      if (!firebaseUser || firebaseUser.uid !== ownerId) return;
-      programSheet = Object.assign(imported, {
-        id:'program-sheet-' + ownerId,
-        ownerId:ownerId,
-        loaded:true,
-        dirty:true
-      });
-      renderProgramSheet();
-    } catch (error) {
-      console.error('Program workbook import failed:', error);
-      $('#sheetStatus').text(t('sheetUnsaved'));
-      showToast(t('sheetImportFailed') + ' ' + (error.message || ''), 'error');
-    }
-  });
-  $('#sheetExportButton').on('click', function(){
-    if (!programSheet.loaded) {
-      showToast(t('sheetLoadFailed'), 'error');
-      return;
-    }
-    try {
-      exportProgramSheet();
-    } catch (error) {
-      console.error('Program workbook export failed:', error);
-      showToast(error.message || t('sheetImportFailed'), 'error');
-    }
-  });
   function activateView(target){
     if (!target || !$(target).hasClass('view-panel')) return;
     $('.view-panel').removeClass('active');
@@ -1643,7 +1261,6 @@ $(function () {
     if (window.history && window.history.replaceState) window.history.replaceState(null, '', target);
     $('#appShell').removeClass('sidebar-open');
     $('#sidebarToggle').attr('aria-expanded', 'false');
-    if (target === '#view-program-sheet') loadProgramSheet();
   });
   $('#sidebarToggle').on('click', function(){
     var open = !$('#appShell').hasClass('sidebar-open');
@@ -1728,7 +1345,7 @@ $(function () {
       exportAllData();
     } catch (error) {
       console.error('All-data export failed:', error);
-      showToast(error.message || t('sheetImportFailed'), 'error');
+      showToast(error.message || 'Could not download data.', 'error');
     }
   });
   window.addEventListener('beforeprint', preparePrintReceipts);
@@ -1844,7 +1461,6 @@ $(function () {
       $('#currentUser').text(t('signedInAs') + ': ' + username).removeClass('d-none');
       $('#loginEmail,#loginPassword').val('');
       dbAll(function(all){ if (all.length) { curId = all[0].id; render(all[0]); } else render(null); refreshList(); });
-      loadProgramSheet();
     });
   }
 });
