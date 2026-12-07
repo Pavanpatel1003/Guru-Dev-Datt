@@ -749,6 +749,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, collection, doc, getDocs, getDoc, setDoc, deleteDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getStorage, ref, uploadString, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 
 function showToast(message, type){
   var toast = document.getElementById('toast');
@@ -783,12 +784,14 @@ const firebaseConfig = {
 let firebaseApp = null;
 let firebaseAuth = null;
 let firestoreDb = null;
+let firebaseStorage = null;
 let firebaseUser = null;
 
 try {
   firebaseApp = initializeApp(firebaseConfig);
   firebaseAuth = getAuth(firebaseApp);
   firestoreDb = getFirestore(firebaseApp);
+  firebaseStorage = getStorage(firebaseApp);
 } catch (error) {
   console.error("Firebase initialization failed:", error);
   showToast("Firebase initialization failed. Check the Firebase configuration.", "error");
@@ -1415,6 +1418,56 @@ $(function () {
     });
     await setDoc(doc(firestoreDb, 'ledgers', record.id), record, {merge: true});
   }
+  async function moveLedgerPhotosToStorage(ledger){
+    if (!firebaseStorage || !firebaseUser) {
+      throw new Error('Firebase Storage is not ready. Enable Storage in Firebase Console and try again.');
+    }
+    var uploadedRefs = [];
+    try {
+      for (var section of ['exp', 'kind']) {
+        for (var row of ledger[section] || []) {
+          var images = [];
+          for (var image of row.imgs || []) {
+            if (!image.startsWith('data:image/')) {
+              images.push(image);
+              continue;
+            }
+            var fileId = Date.now() + '-' + Math.random().toString(36).slice(2) + '.jpg';
+            var imageRef = ref(firebaseStorage, 'ledgerPhotos/' + firebaseUser.uid + '/' + ledger.id + '/' + fileId);
+            await uploadString(imageRef, image, 'data_url', {contentType:'image/jpeg'});
+            uploadedRefs.push(imageRef);
+            images.push(await getDownloadURL(imageRef));
+          }
+          row.imgs = images;
+        }
+      }
+      return uploadedRefs;
+    } catch (error) {
+      await Promise.all(uploadedRefs.map(function(imageRef){
+        return deleteObject(imageRef).catch(function(cleanupError){
+          console.error('Uploaded photo cleanup failed:', cleanupError);
+        });
+      }));
+      throw error;
+    }
+  }
+  async function removeUploadedPhotos(imageRefs){
+    await Promise.all(imageRefs.map(function(imageRef){
+      return deleteObject(imageRef).catch(function(cleanupError){
+        console.error('Uploaded photo cleanup failed:', cleanupError);
+      });
+    }));
+  }
+  function showUploadedPhotos(ledger, originalImages){
+    ['exp', 'kind'].forEach(function(section){
+      var selector = section === 'exp' ? '#expTable tbody tr' : '#kindTable tbody tr';
+      $(selector).each(function(index){
+        if (this && $(this).data('imgs') === originalImages[section][index]) {
+          setImgs($(this), ledger[section][index].imgs);
+        }
+      });
+    });
+  }
   function refreshList(){
     dbAll(function(all){
       var h = curId ? '' : '<option value="">' + t('newOpt') + '</option>';
@@ -1429,10 +1482,18 @@ $(function () {
     if (loading || saving) return;
     saving = true;
     setSaveLoader(true);
+    var uploadedPhotoRefs = [];
     try {
       if (!curId) curId = Date.now();
       var l = collect(); l.id = curId; l.updated = Date.now();
+      var originalImages = {
+        exp:l.exp.map(function(row){ return row.imgs; }),
+        kind:l.kind.map(function(row){ return row.imgs; })
+      };
+      uploadedPhotoRefs = await moveLedgerPhotosToStorage(l);
       await dbPut(l);
+      uploadedPhotoRefs = [];
+      showUploadedPhotos(l, originalImages);
       if (programSheet.dirty) {
         var ownerId = firebaseUser && firebaseUser.uid;
         if (!ownerId || !programSheet.loaded || programSheet.ownerId !== ownerId) {
@@ -1445,6 +1506,7 @@ $(function () {
       refreshList();
       showToast(t('saved'), 'success');
     } catch (error) {
+      await removeUploadedPhotos(uploadedPhotoRefs);
       console.error("Firestore save/update failed:", error);
       showToast(error.message || t('saveFail'), "error");
     } finally {
